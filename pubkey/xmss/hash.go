@@ -6,10 +6,10 @@ import (
 )
 
 const (
-    XMSS_HASH_PADDING_F = 0
-    XMSS_HASH_PADDING_H = 1
-    XMSS_HASH_PADDING_HASH = 2
-    XMSS_HASH_PADDING_PRF  = 3
+    XMSS_HASH_PADDING_F          = 0
+    XMSS_HASH_PADDING_H          = 1
+    XMSS_HASH_PADDING_HASH       = 2
+    XMSS_HASH_PADDING_PRF        = 3
     XMSS_HASH_PADDING_PRF_KEYGEN = 4
 )
 

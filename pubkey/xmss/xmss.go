@@ -83,30 +83,39 @@ func (priv *PrivateKey) Sign(params *Params, m []byte) ([]byte, error) {
     copy(signature[params.signBytes:], m)
 
     idx := fromBytes(prv[:params.indexBytes], int(params.indexBytes))
-
-    if idx >= ((1 << params.fullHeight) - 1) {
-        memsetByte(prv[:params.indexBytes], 0xFF)
-        memsetByte(prv[params.indexBytes:(params.prvBytes - params.indexBytes)], 0)
-        if idx > ((1 << params.fullHeight) - 1) {
-            return nil, errors.New("go-cryptobin/xmss: fullHeight is error")
-        }
-
-        if (params.fullHeight == 64) && (idx == ((1 << params.fullHeight) - 1)) {
-            return nil, errors.New("go-cryptobin/xmss: fullHeight is long")
-        }
+    
+    var maxIndex uint64
+    if params.fullHeight >= 64 {
+        maxIndex = ^uint64(0)
+    } else {
+        maxIndex = (uint64(1) << uint(params.fullHeight)) - 1
     }
-
+    
+    if idx > maxIndex {
+        return nil, errors.New("go-cryptobin/xmss: private key exhausted")
+    }
+    
+    // Signature field must contain the index used for this signature.
     copy(signature[:params.indexBytes], prv[:params.indexBytes])
-
-    // Increment the index in the private key
-    copy(prv[:params.indexBytes], toBytes(int(idx+1), int(params.indexBytes)))
-
-    // Compute the digest randomization value
+    
+    // Increment the private key before using it for another signature.
+    nextIndex := idx + 1
+    copy(prv[:params.indexBytes], toBytes(int(nextIndex), int(params.indexBytes)))
+    
+    // Compute PRF with the original idx.
     idxBytes := toBytes(int(idx), 32)
     hashPRF(params, signature[params.indexBytes:params.indexBytes+n], prfSeed, idxBytes)
+    
+    // Compute the message hash with the original idx.
+    hashMsg(
+        params,
+        msgHash,
+        signature[params.indexBytes:params.indexBytes+n],
+        pubRoot,
+        signature[params.signBytes-uint32(params.paddingLen)-3*n:],
+        idx,
+    )
 
-    // Compute the message hash
-    hashMsg(params, msgHash, signature[params.indexBytes:params.indexBytes+n], pubRoot, signature[params.signBytes-uint32(params.paddingLen)-3*n:], idx)
     copy(root, msgHash)
 
     var buf bytes.Buffer
@@ -134,6 +143,10 @@ func (priv *PrivateKey) Sign(params *Params, m []byte) ([]byte, error) {
     }
 
     copy(signature[params.indexBytes+n:], buf.Bytes())
+
+    if idx == maxIndex {
+        memsetByte(prv[params.indexBytes:params.prvBytes], 0)
+    }
 
     return signature, nil
 }

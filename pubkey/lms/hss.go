@@ -60,6 +60,56 @@ func (pub *HSSPublicKey) Verify(msg []byte, sig []byte) bool {
             return false
         }
 
+        if !lms_pub.VerifyWithSignature(next_lms_pub.ToBytes(), lms_sig) {
+            return false
+        }
+
+        lms_pub = next_lms_pub
+    }
+
+    lms_sig, err = NewSignatureFromBytes(sig)
+    if err != nil {
+        return false
+    }
+
+    if !lms_pub.VerifyWithSignature(msg, lms_sig) {
+        return false
+    }
+
+    return true
+}
+
+func (pub *HSSPublicKey) Verify2(msg []byte, sig []byte) bool {
+    var i uint32
+    var lms_pub *PublicKey
+    var next_lms_pub *PublicKey
+    var lms_sig *Signature
+
+    if len(sig) < 4 {
+        return false
+    }
+
+    num := getu32(sig[0:4])
+    if num != uint32(pub.Levels - 1) {
+        return false
+    }
+
+    sig = sig[4:]
+
+    lms_pub = &pub.LmsPub
+
+    var err error
+    for i = 0; i < num; i++ {
+        lms_sig, sig, err = pub.parseSignature(sig)
+        if err != nil {
+            return false
+        }
+
+        next_lms_pub, sig, err = pub.parsePublicKey(sig)
+        if err != nil {
+            return false
+        }
+
         q := lms_sig.q
         C := lms_sig.ots.c
 
@@ -385,6 +435,64 @@ var DefaultOpts = []HSSOpts{
 
 // GenerateHSSKey returns a new HSSPrivateKey
 func GenerateHSSKey(rng io.Reader, opts []HSSOpts) (*HSSPrivateKey, error) {
+    var i int
+
+    levels := len(opts)
+    if (levels <= 0 || levels > HSS_MAX_LEVELS) {
+        return nil, errors.New("go-cryptobin/lms: levels too large")
+    }
+
+    seed := make([]byte, 32)
+    if _, err := rng.Read(seed); err != nil {
+        return nil, err
+    }
+
+    idbytes := make([]byte, ID_LEN)
+    if _, err := rng.Read(idbytes); err != nil {
+        return nil, err
+    }
+
+    id := ID(idbytes)
+
+    var err error
+    var key HSSPrivateKey
+    lmsKey, err := GenerateKeyFromSeed(opts[0].Type, opts[0].OtsType, id, seed)
+    if err != nil {
+        return nil, err
+    }
+
+    key.LmsKey[0] = *lmsKey
+
+    key.HSSPublicKey.Levels = levels
+    key.HSSPublicKey.LmsPub = key.LmsKey[0].PublicKey
+
+    for i = 1; i < levels; i++ {
+        idbytes := make([]byte, ID_LEN)
+        if _, err := rng.Read(idbytes); err != nil {
+            return nil, err
+        }
+
+        lmsKey, err = GenerateKeyFromSeed(opts[i].Type, opts[i].OtsType, ID(idbytes), seed)
+        if err != nil {
+            return nil, err
+        }
+
+        key.LmsKey[i] = *lmsKey
+
+        childPublicKey := key.LmsKey[i].PublicKey.ToBytes()
+
+        lmsSig, err := key.LmsKey[i - 1].SignToSignature(rand.Reader, childPublicKey, nil)
+        if err != nil {
+            return nil, err
+        }
+
+        key.LmsSig[i - 1] = *lmsSig
+    }
+
+    return &key, nil
+}
+
+func GenerateHSSKey2(rng io.Reader, opts []HSSOpts) (*HSSPrivateKey, error) {
     var q uint32 = 0
     var i int
 

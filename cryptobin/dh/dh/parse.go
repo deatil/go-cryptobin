@@ -2,7 +2,6 @@ package dh
 
 import (
     "errors"
-    "crypto"
     "encoding/pem"
 
     "github.com/deatil/go-cryptobin/pkcs8"
@@ -16,7 +15,7 @@ var (
 )
 
 // 解析私钥
-func (this DH) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
+func (this DH) ParsePrivateKeyFromPEM(key []byte) (*dh.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -41,7 +40,7 @@ func (this DH) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
 }
 
 // 解析私钥带密码
-func (this DH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (crypto.PrivateKey, error) {
+func (this DH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (*dh.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -70,7 +69,7 @@ func (this DH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (
 }
 
 // 解析公钥
-func (this DH) ParsePublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
+func (this DH) ParsePublicKeyFromPEM(key []byte) (*dh.PublicKey, error) {
     var err error
 
     // Parse PEM block

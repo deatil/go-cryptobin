@@ -46,8 +46,7 @@ func (this ED448) FromPrivateKey(key []byte) ED448 {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(ed448.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -63,8 +62,7 @@ func (this ED448) FromPrivateKeyWithPassword(key []byte, password string) ED448 
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(ed448.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -80,8 +78,7 @@ func (this ED448) FromPublicKey(key []byte) ED448 {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(ed448.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -101,8 +98,7 @@ func (this ED448) FromPrivateKeyDer(der []byte) ED448 {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(ed448.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -120,8 +116,7 @@ func (this ED448) FromPublicKeyDer(der []byte) ED448 {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(ed448.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 

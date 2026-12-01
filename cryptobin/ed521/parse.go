@@ -2,7 +2,6 @@ package ed521
 
 import (
     "errors"
-    "crypto"
     "crypto/x509"
     "encoding/pem"
 
@@ -17,7 +16,7 @@ var (
 )
 
 // Parse PrivateKey From PEM
-func (this ED521) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
+func (this ED521) ParsePrivateKeyFromPEM(key []byte) (*ed521.PrivateKey, error) {
     // Parse PEM block
     var block *pem.Block
     if block, _ = pem.Decode(key); block == nil {
@@ -32,7 +31,7 @@ func (this ED521) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) 
 }
 
 // Parse PrivateKey From PEM With Password
-func (this ED521) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (crypto.PrivateKey, error) {
+func (this ED521) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (*ed521.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -54,7 +53,7 @@ func (this ED521) ParsePrivateKeyFromPEMWithPassword(key []byte, password string
 }
 
 // Parse PublicKey From PEM
-func (this ED521) ParsePublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
+func (this ED521) ParsePublicKeyFromPEM(key []byte) (*ed521.PublicKey, error) {
     var err error
 
     // Parse PEM block

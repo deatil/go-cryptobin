@@ -2,7 +2,6 @@ package ecdh
 
 import (
     "errors"
-    "crypto"
     "crypto/x509"
     "crypto/ecdh"
     "crypto/ecdsa"
@@ -20,7 +19,7 @@ var (
 )
 
 // Parse PrivateKey From PEM
-func (this ECDH) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
+func (this ECDH) ParsePrivateKeyFromPEM(key []byte) (*ecdh.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -51,7 +50,7 @@ func (this ECDH) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
 }
 
 // Parse PrivateKey From PEM With Password
-func (this ECDH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (crypto.PrivateKey, error) {
+func (this ECDH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (*ecdh.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -86,7 +85,7 @@ func (this ECDH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string)
 }
 
 // Parse PublicKey From PEM
-func (this ECDH) ParsePublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
+func (this ECDH) ParsePublicKeyFromPEM(key []byte) (*ecdh.PublicKey, error) {
     var err error
 
     // Parse PEM block
@@ -123,7 +122,7 @@ func (this ECDH) ParsePublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
 // ==========================================
 
 // Parse ECDH PrivateKey From PEM
-func (this ECDH) ParseECDHPrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
+func (this ECDH) ParseECDHPrivateKeyFromPEM(key []byte) (*ecdh.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -149,7 +148,7 @@ func (this ECDH) ParseECDHPrivateKeyFromPEM(key []byte) (crypto.PrivateKey, erro
 }
 
 // Parse ECDH PrivateKey From PEM With Password
-func (this ECDH) ParseECDHPrivateKeyFromPEMWithPassword(key []byte, password string) (crypto.PrivateKey, error) {
+func (this ECDH) ParseECDHPrivateKeyFromPEMWithPassword(key []byte, password string) (*ecdh.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -179,7 +178,7 @@ func (this ECDH) ParseECDHPrivateKeyFromPEMWithPassword(key []byte, password str
 }
 
 // Parse ECDH PublicKey From PEM
-func (this ECDH) ParseECDHPublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
+func (this ECDH) ParseECDHPublicKeyFromPEM(key []byte) (*ecdh.PublicKey, error) {
     var err error
 
     // Parse PEM block

@@ -46,8 +46,7 @@ func (this ED521) FromPrivateKey(key []byte) ED521 {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ed521.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -63,8 +62,7 @@ func (this ED521) FromPrivateKeyWithPassword(key []byte, password string) ED521 
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ed521.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -80,8 +78,7 @@ func (this ED521) FromPublicKey(key []byte) ED521 {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*ed521.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -101,8 +98,7 @@ func (this ED521) FromPrivateKeyDer(der []byte) ED521 {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ed521.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -120,8 +116,7 @@ func (this ED521) FromPublicKeyDer(der []byte) ED521 {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*ed521.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -140,7 +135,6 @@ func (this ED521) FromPrivateKeySeed(seed []byte) ED521 {
     }
 
     this.privateKey = prikey
-
     return this
 }
 
@@ -161,7 +155,6 @@ func (this ED521) FromPublicKeyString(keyString string) ED521 {
     }
 
     this.publicKey = pubkey
-
     return this
 }
 
@@ -176,7 +169,6 @@ func (this ED521) FromPrivateKeyString(keyString string) ED521 {
     }
 
     this.privateKey = prikey
-
     return this
 }
 
@@ -185,7 +177,6 @@ func (this ED521) FromPrivateKeyString(keyString string) ED521 {
 // From Bytes
 func (this ED521) FromBytes(data []byte) ED521 {
     this.data = data
-
     return this
 }
 
@@ -197,7 +188,6 @@ func FromBytes(data []byte) ED521 {
 // From String
 func (this ED521) FromString(data string) ED521 {
     this.data = []byte(data)
-
     return this
 }
 

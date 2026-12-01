@@ -59,7 +59,6 @@ func (this Bign) FromPrivateKey(key []byte) Bign {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -83,7 +82,6 @@ func (this Bign) FromPrivateKeyWithPassword(key []byte, password string) Bign {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -102,7 +100,6 @@ func (this Bign) FromPKCS1PrivateKey(key []byte) Bign {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -119,7 +116,6 @@ func (this Bign) FromPKCS1PrivateKeyWithPassword(key []byte, password string) Bi
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -138,7 +134,6 @@ func (this Bign) FromPKCS8PrivateKey(key []byte) Bign {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -155,7 +150,6 @@ func (this Bign) FromPKCS8PrivateKeyWithPassword(key []byte, password string) Bi
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -174,7 +168,6 @@ func (this Bign) FromPublicKey(key []byte) Bign {
     }
 
     this.publicKey = publicKey
-
     return this
 }
 
@@ -195,7 +188,6 @@ func (this Bign) FromPKCS1PrivateKeyDer(der []byte) Bign {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -209,7 +201,6 @@ func (this Bign) FromPKCS8PrivateKeyDer(der []byte) Bign {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -223,7 +214,6 @@ func (this Bign) FromPublicKeyDer(der []byte) Bign {
     }
 
     this.publicKey = publicKey
-
     return this
 }
 

@@ -12,14 +12,20 @@ import (
     "math/big"
     "crypto"
     "crypto/dsa"
+    "crypto/ecdh"
     "crypto/ecdsa"
     "crypto/ed25519"
     "crypto/elliptic"
+    "crypto/mldsa"
     "crypto/rsa"
     "crypto/x509"
     "crypto/x509/pkix"
     "encoding/asn1"
     "encoding/pem"
+
+    _ "crypto/sha1"
+    _ "crypto/sha256"
+    _ "crypto/sha512"
 
     "golang.org/x/crypto/cryptobyte"
     cryptobyte_asn1 "golang.org/x/crypto/cryptobyte/asn1"
@@ -92,6 +98,30 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
         case ed25519.PublicKey:
             publicKeyBytes = pub
             publicKeyAlgorithm.Algorithm = oidPublicKeyEd25519
+        case *mldsa.PublicKey:
+            oid, ok := oidFromMLDSAParameters(pub.Parameters())
+            if !ok {
+                return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: unsupported ML-DSA parameters")
+            }
+            publicKeyBytes = pub.Bytes()
+            publicKeyAlgorithm.Algorithm = oid
+        case *ecdh.PublicKey:
+            publicKeyBytes = pub.Bytes()
+            if pub.Curve() == ecdh.X25519() {
+                publicKeyAlgorithm.Algorithm = oidPublicKeyX25519
+            } else {
+                oid, ok := oidFromECDHCurve(pub.Curve())
+                if !ok {
+                    return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: unsupported elliptic curve")
+                }
+                publicKeyAlgorithm.Algorithm = oidPublicKeyECDSA
+                var paramBytes []byte
+                paramBytes, err = asn1.Marshal(oid)
+                if err != nil {
+                    return
+                }
+                publicKeyAlgorithm.Parameters.FullBytes = paramBytes
+            }    
         case *sm2.PublicKey:
             publicKeyBytes = elliptic.Marshal(pub.Curve, pub.X, pub.Y)
             oid, ok := oidFromNamedCurve(pub.Curve)
@@ -144,6 +174,7 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
 }
 
 func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error) {
+    oid := keyData.Algorithm.Algorithm
     asn1Data := keyData.PublicKey.RightAlign()
     params := keyData.Algorithm.Parameters
 
@@ -258,6 +289,17 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 return nil, errors.New("x509: wrong Ed25519 public key size")
             }
             return ed25519.PublicKey(asn1Data), nil
+        case MLDSA:
+            if len(params.FullBytes) != 0 {
+                return nil, errors.New("x509: ML-DSA key encoded with illegal parameters")
+            }
+
+            params, ok := mldsaParametersFromOID(oid)
+            if !ok {
+                return nil, errors.New("x509: unsupported ML-DSA parameters")
+            }
+
+            return mldsa.NewPublicKey(params, asn1Data)
         case GOST3410:
             keyBytes, err := asn1.Marshal(*keyData)
             if err != nil {
@@ -354,6 +396,9 @@ const (
     SHA384WithRSAPSS
     SHA512WithRSAPSS
     PureEd25519
+    MLDSA44
+    MLDSA65
+    MLDSA87
     SM2WithSM3
     SM2WithSHA1
     SM2WithSHA256
@@ -385,6 +430,9 @@ var algoName = [...]string{
     SHA384WithRSAPSS: "SHA384-RSAPSS",
     SHA512WithRSAPSS: "SHA512-RSAPSS",
     PureEd25519:      "Ed25519",
+    MLDSA44:          "ML-DSA-44",
+    MLDSA65:          "ML-DSA-65",
+    MLDSA87:          "ML-DSA-87",
     DSAWithSHA1:      "DSA-SHA1",
     DSAWithSHA256:    "DSA-SHA256",
     ECDSAWithSHA1:    "ECDSA-SHA1",
@@ -417,10 +465,30 @@ const (
     DSA
     ECDSA
     Ed25519
+    MLDSA
     SM2
     GOST3410
     ElGamal
 )
+
+var publicKeyAlgoName = [...]string{
+    RSA:      "RSA",
+    DSA:      "DSA",
+    ECDSA:    "ECDSA",
+    Ed25519:  "Ed25519",
+    MLDSA:    "ML-DSA",
+    SM2:      "SM2",
+    GOST3410: "GOST3410",
+    ElGamal:  "ElGamal",
+}
+
+func (algo PublicKeyAlgorithm) String() string {
+    if 0 < algo && int(algo) < len(publicKeyAlgoName) {
+        return publicKeyAlgoName[algo]
+    }
+
+    return strconv.Itoa(int(algo))
+}
 
 // OIDs for signature algorithms
 //
@@ -473,25 +541,27 @@ const (
 //    us(840) ansi-X9-62(10045) signatures(4) ecdsa-with-SHA2(3) 4 }
 
 var (
-    oidSignatureMD2WithRSA      = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 2}
-    oidSignatureMD5WithRSA      = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 4}
-    oidSignatureSHA1WithRSA     = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 5}
-    oidSignatureSHA256WithRSA   = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 11}
-    oidSignatureSHA384WithRSA   = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 12}
-    oidSignatureSHA512WithRSA   = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 13}
-    oidSignatureRSAPSS          = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 10}
-    oidSignatureDSAWithSHA1     = asn1.ObjectIdentifier{1, 2, 840, 10040, 4, 3}
-    oidSignatureDSAWithSHA256   = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 2}
+    oidSignatureMD2WithRSA    = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 2}
+    oidSignatureMD5WithRSA    = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 4}
+    oidSignatureSHA1WithRSA   = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 5}
+    oidSignatureSHA256WithRSA = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 11}
+    oidSignatureSHA384WithRSA = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 12}
+    oidSignatureSHA512WithRSA = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 13}
+    oidSignatureRSAPSS        = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 10}
+
+    oidSignatureDSAWithSHA1   = asn1.ObjectIdentifier{1, 2, 840, 10040, 4, 3}
+    oidSignatureDSAWithSHA256 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 2}
+
     oidSignatureECDSAWithSHA1   = asn1.ObjectIdentifier{1, 2, 840, 10045, 4, 1}
     oidSignatureECDSAWithSHA256 = asn1.ObjectIdentifier{1, 2, 840, 10045, 4, 3, 2}
     oidSignatureECDSAWithSHA384 = asn1.ObjectIdentifier{1, 2, 840, 10045, 4, 3, 3}
     oidSignatureECDSAWithSHA512 = asn1.ObjectIdentifier{1, 2, 840, 10045, 4, 3, 4}
     oidSignatureEd25519         = asn1.ObjectIdentifier{1, 3, 101, 112}
 
-    oidSignatureSM2WithSM3      = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 501}
-    oidSignatureSM2WithSHA1     = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 502}
-    oidSignatureSM2WithSHA256   = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 503}
-    oidSignatureSM3WithRSA      = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 504}
+    oidSignatureSM2WithSM3    = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 501}
+    oidSignatureSM2WithSHA1   = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 502}
+    oidSignatureSM2WithSHA256 = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 503}
+    oidSignatureSM3WithRSA    = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 504}
 
     oidSignatureGOST3410WithGOST3411        = asn1.ObjectIdentifier{1, 2, 643, 7, 1, 1, 3}
     oidSignatureGOST3410WithGOST34112012256 = asn1.ObjectIdentifier{1, 2, 643, 7, 1, 1, 3, 2}
@@ -544,6 +614,10 @@ var signatureAlgorithmDetails = []struct {
     {ECDSAWithSHA512, oidSignatureECDSAWithSHA512, ECDSA, SHA512},
 
     {PureEd25519, oidSignatureEd25519, Ed25519, Hash(0)},
+
+    {MLDSA44, oidPublicKeyMLDSA44, MLDSA, Hash(0)},
+    {MLDSA65, oidPublicKeyMLDSA65, MLDSA, Hash(0)},
+    {MLDSA87, oidPublicKeyMLDSA87, MLDSA, Hash(0)},
 
     {SM2WithSM3, oidSignatureSM2WithSM3, ECDSA, SM3},
     {SM2WithSHA1, oidSignatureSM2WithSHA1, ECDSA, SHA1},
@@ -620,6 +694,19 @@ func rsaPSSParameters(hashFunc Hash) asn1.RawValue {
 }
 
 func getSignatureAlgorithmFromAI(ai pkix.AlgorithmIdentifier) SignatureAlgorithm {
+    if ai.Algorithm.Equal(oidSignatureEd25519) ||
+        ai.Algorithm.Equal(oidPublicKeyMLDSA44) ||
+        ai.Algorithm.Equal(oidPublicKeyMLDSA65) ||
+        ai.Algorithm.Equal(oidPublicKeyMLDSA87) {
+        // RFC 8410, Section 3
+        // > For all of the OIDs, the parameters MUST be absent.
+        // RFC 9881, Section 2
+        // > The contents of the parameters component for each algorithm MUST be absent.
+        if len(ai.Parameters.FullBytes) != 0 {
+            return UnknownSignatureAlgorithm
+        }
+    }
+
     if !ai.Algorithm.Equal(oidSignatureRSAPSS) {
         for _, details := range signatureAlgorithmDetails {
             if ai.Algorithm.Equal(details.oid) {
@@ -688,7 +775,12 @@ var (
     oidPublicKeyRSA     = asn1.ObjectIdentifier{1, 2, 840, 113549, 1, 1, 1}
     oidPublicKeyDSA     = asn1.ObjectIdentifier{1, 2, 840, 10040, 4, 1}
     oidPublicKeyECDSA   = asn1.ObjectIdentifier{1, 2, 840, 10045, 2, 1}
+    oidPublicKeyX25519  = asn1.ObjectIdentifier{1, 3, 101, 110}
     oidPublicKeyEd25519 = asn1.ObjectIdentifier{1, 3, 101, 112}
+
+    oidPublicKeyMLDSA44 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17}
+    oidPublicKeyMLDSA65 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 18}
+    oidPublicKeyMLDSA87 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 19}
 
     oidGOSTPublicKey        = asn1.ObjectIdentifier{1, 2, 643, 2, 2, 19}
     oidGost2012PublicKey256 = asn1.ObjectIdentifier{1, 2, 643, 7, 1, 1, 1, 1}
@@ -707,6 +799,10 @@ func getPublicKeyAlgorithmFromOID(oid asn1.ObjectIdentifier) PublicKeyAlgorithm 
             return ECDSA
         case oid.Equal(oidPublicKeyEd25519):
             return Ed25519
+        case oid.Equal(oidPublicKeyMLDSA44),
+            oid.Equal(oidPublicKeyMLDSA65),
+            oid.Equal(oidPublicKeyMLDSA87):
+            return MLDSA
         case oid.Equal(oidGOSTPublicKey),
             oid.Equal(oidGost2012PublicKey256),
             oid.Equal(oidGost2012PublicKey512):
@@ -773,6 +869,46 @@ func oidFromNamedCurve(curve elliptic.Curve) (asn1.ObjectIdentifier, bool) {
             return oidNamedCurveP256SM2, true
     }
 
+    return nil, false
+}
+
+func oidFromECDHCurve(curve ecdh.Curve) (asn1.ObjectIdentifier, bool) {
+    switch curve {
+    case ecdh.X25519():
+        return oidPublicKeyX25519, true
+    case ecdh.P256():
+        return oidNamedCurveP256, true
+    case ecdh.P384():
+        return oidNamedCurveP384, true
+    case ecdh.P521():
+        return oidNamedCurveP521, true
+    }
+
+    return nil, false
+}
+
+func mldsaParametersFromOID(oid asn1.ObjectIdentifier) (mldsa.Parameters, bool) {
+    switch {
+    case oid.Equal(oidPublicKeyMLDSA44):
+        return mldsa.MLDSA44(), true
+    case oid.Equal(oidPublicKeyMLDSA65):
+        return mldsa.MLDSA65(), true
+    case oid.Equal(oidPublicKeyMLDSA87):
+        return mldsa.MLDSA87(), true
+    }
+
+    return mldsa.Parameters{}, false
+}
+
+func oidFromMLDSAParameters(params mldsa.Parameters) (asn1.ObjectIdentifier, bool) {
+    switch {
+    case params == mldsa.MLDSA44():
+        return oidPublicKeyMLDSA44, true
+    case params == mldsa.MLDSA65():
+        return oidPublicKeyMLDSA65, true
+    case params == mldsa.MLDSA87():
+        return oidPublicKeyMLDSA87, true
+    }
     return nil, false
 }
 
@@ -1084,6 +1220,14 @@ func (c *Certificate) CheckSignature(algo SignatureAlgorithm, signed, signature 
     return checkSignature(algo, signed, signature, c.PublicKey)
 }
 
+func signaturePublicKeyAlgoMismatchError(expectedPubKeyAlgo PublicKeyAlgorithm, pubKey any) error {
+    return fmt.Errorf("x509: signature algorithm specifies an %s public key, but have public key of type %T", expectedPubKeyAlgo.String(), pubKey)
+}
+
+func signatureMLDSAParametersMismatchError(expectedSigAlgo SignatureAlgorithm, pubKey *mldsa.PublicKey) error {
+    return fmt.Errorf("x509: signature algorithm specifies an ML-DSA public key with %s parameters, but have a public key with %s parameters", expectedSigAlgo, pubKey.Parameters())
+}
+
 // CheckSignature verifies that signature is a valid signature over signed from
 // a crypto.PublicKey.
 func checkSignature(algo SignatureAlgorithm, signed, signature []byte, publicKey crypto.PublicKey) (err error) {
@@ -1101,7 +1245,7 @@ func checkSignature(algo SignatureAlgorithm, signed, signature []byte, publicKey
             hashType = SHA512
         case MD2WithRSA, MD5WithRSA:
             return InsecureAlgorithmError(algo)
-        case PureEd25519:
+        case PureEd25519, MLDSA44, MLDSA65, MLDSA87:
             hashType = Hash(0)
         case SM2WithSM3, SM3WithRSA:
             hashType = SM3
@@ -1117,10 +1261,22 @@ func checkSignature(algo SignatureAlgorithm, signed, signature []byte, publicKey
             return ErrUnsupportedAlgorithm
     }
 
-    if algo != PureEd25519 {
-        if !hashType.Available() {
-            return ErrUnsupportedAlgorithm
+    var pubKeyAlgo PublicKeyAlgorithm
+
+    for _, details := range signatureAlgorithmDetails {
+        if details.algo == algo {
+            pubKeyAlgo = details.pubKeyAlgo
+            break
         }
+    }
+
+    switch algo {
+        case PureEd25519, MLDSA44, MLDSA65, MLDSA87:
+            // no action
+        default:
+            if !hashType.Available() {
+                return ErrUnsupportedAlgorithm
+            }
     }
 
     fnHash := func() []byte {
@@ -1190,6 +1346,32 @@ func checkSignature(algo SignatureAlgorithm, signed, signature []byte, publicKey
             }
 
             return
+        case *mldsa.PublicKey:
+            if pubKeyAlgo != MLDSA {
+                return signaturePublicKeyAlgoMismatchError(pubKeyAlgo, pub)
+            }
+
+            switch pub.Parameters() {
+                case mldsa.MLDSA44():
+                    if algo != MLDSA44 {
+                        return signatureMLDSAParametersMismatchError(algo, pub)
+                    }
+                case mldsa.MLDSA65():
+                    if algo != MLDSA65 {
+                        return signatureMLDSAParametersMismatchError(algo, pub)
+                    }
+                case mldsa.MLDSA87():
+                    if algo != MLDSA87 {
+                        return signatureMLDSAParametersMismatchError(algo, pub)
+                    }
+                default:
+                    return fmt.Errorf("x509: unknown ML-DSA parameters: %s", pub.Parameters())
+            }
+
+            if err := mldsa.Verify(pub, signed, signature, nil); err != nil {
+                return fmt.Errorf("x509: ML-DSA verification failure: %w", err)
+            }
+            return    
         case *gost.PublicKey:
             ok, _ := gost.Verify(pub, fnHash(), signature)
             if !ok {
@@ -1362,11 +1544,9 @@ func parseCertificate(in *certificate) (*Certificate, error) {
     out.RawIssuer = in.TBSCertificate.Issuer.FullBytes
 
     out.Signature = in.SignatureValue.RightAlign()
-    out.SignatureAlgorithm =
-        getSignatureAlgorithmFromAI(in.TBSCertificate.SignatureAlgorithm)
+    out.SignatureAlgorithm = getSignatureAlgorithmFromAI(in.TBSCertificate.SignatureAlgorithm)
+    out.PublicKeyAlgorithm = getPublicKeyAlgorithmFromOID(in.TBSCertificate.PublicKey.Algorithm.Algorithm)
 
-    out.PublicKeyAlgorithm =
-        getPublicKeyAlgorithmFromOID(in.TBSCertificate.PublicKey.Algorithm.Algorithm)
     var err error
     out.PublicKey, err = parsePublicKey(out.PublicKeyAlgorithm, &in.TBSCertificate.PublicKey)
     if err != nil {
@@ -2016,6 +2196,20 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
             hashFunc = Hash(0)
             sigAlgo.Algorithm = oidSignatureEd25519
 
+        case *mldsa.PublicKey:
+            pubType = MLDSA
+            hashFunc = Hash(0)
+            switch pub.Parameters() {
+            case mldsa.MLDSA44():
+                sigAlgo.Algorithm = oidPublicKeyMLDSA44
+            case mldsa.MLDSA65():
+                sigAlgo.Algorithm = oidPublicKeyMLDSA65
+            case mldsa.MLDSA87():
+                sigAlgo.Algorithm = oidPublicKeyMLDSA87
+            default:
+                err = fmt.Errorf("x509: unsupported ML-DSA parameters: %s", pub.Parameters())
+            }
+
         case *sm2.PublicKey:
             pubType = ECDSA
             switch pub.Curve {
@@ -2072,7 +2266,7 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
             }
 
             sigAlgo.Algorithm, hashFunc = details.oid, details.hash
-            if hashFunc == 0 && pubType != Ed25519 {
+            if hashFunc == 0 && (pubType != Ed25519 && pubType != MLDSA) {
                 err = errors.New("x509: cannot sign with hash function requested")
                 return
             }
@@ -2703,7 +2897,7 @@ func (c *Certificate) FromX509Certificate(x509Cert *x509.Certificate) {
     c.RawSubject = x509Cert.RawSubject
     c.RawIssuer = x509Cert.RawIssuer
     c.Signature = x509Cert.Signature
-    c.SignatureAlgorithm = SM2WithSM3
+    c.SignatureAlgorithm = SignatureAlgorithm(x509Cert.SignatureAlgorithm)
     c.PublicKeyAlgorithm = PublicKeyAlgorithm(x509Cert.PublicKeyAlgorithm)
     c.PublicKey = x509Cert.PublicKey
     c.Version = x509Cert.Version
@@ -2849,6 +3043,7 @@ func CreateCertificate(rand io.Reader, template, parent *Certificate, publicKey 
             if err != nil {
                 return nil, err
             }
+
         case *dsa.PrivateKey:
             r, s, err := dsa.Sign(rand, signer, digest)
             if err != nil {

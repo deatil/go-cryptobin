@@ -45,8 +45,7 @@ func (this ECDH) FromPrivateKey(key []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -62,8 +61,7 @@ func (this ECDH) FromPrivateKeyWithPassword(key []byte, password string) ECDH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -79,8 +77,7 @@ func (this ECDH) FromPublicKey(key []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*ecdh.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -162,8 +159,7 @@ func (this ECDH) FromPrivateKeyDer(der []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -176,7 +172,6 @@ func (this ECDH) FromPublicKeyDer(der []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*ecdh.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }

@@ -46,7 +46,7 @@ func (this EdDSA) FromPrivateKey(key []byte) EdDSA {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(ed25519.PrivateKey)
+    this.privateKey = parsedKey
 
     return this
 }
@@ -63,7 +63,7 @@ func (this EdDSA) FromPrivateKeyWithPassword(key []byte, password string) EdDSA 
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(ed25519.PrivateKey)
+    this.privateKey = parsedKey
 
     return this
 }
@@ -80,7 +80,7 @@ func (this EdDSA) FromPublicKey(key []byte) EdDSA {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(ed25519.PublicKey)
+    this.publicKey = parsedKey
 
     return this
 }
@@ -101,7 +101,7 @@ func (this EdDSA) FromPrivateKeyDer(der []byte) EdDSA {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(ed25519.PrivateKey)
+    this.privateKey = parsedKey
 
     return this
 }
@@ -115,7 +115,7 @@ func (this EdDSA) FromPublicKeyDer(der []byte) EdDSA {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(ed25519.PublicKey)
+    this.publicKey = parsedKey
 
     return this
 }

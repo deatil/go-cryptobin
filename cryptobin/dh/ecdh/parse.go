@@ -2,7 +2,6 @@ package ecdh
 
 import (
     "errors"
-    "crypto"
     "encoding/pem"
 
     "github.com/deatil/go-cryptobin/pkcs8"
@@ -16,7 +15,7 @@ var (
 )
 
 // 解析私钥
-func (this ECDH) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
+func (this ECDH) ParsePrivateKeyFromPEM(key []byte) (*ecdh.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -41,7 +40,7 @@ func (this ECDH) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
 }
 
 // 解析私钥带密码
-func (this ECDH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (crypto.PrivateKey, error) {
+func (this ECDH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (*ecdh.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -70,7 +69,7 @@ func (this ECDH) ParsePrivateKeyFromPEMWithPassword(key []byte, password string)
 }
 
 // 解析公钥
-func (this ECDH) ParsePublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
+func (this ECDH) ParsePublicKeyFromPEM(key []byte) (*ecdh.PublicKey, error) {
     var err error
 
     // Parse PEM block

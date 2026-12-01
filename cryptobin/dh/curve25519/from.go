@@ -43,8 +43,7 @@ func (this Curve25519) FromPrivateKey(key []byte) Curve25519 {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*curve25519.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -60,8 +59,7 @@ func (this Curve25519) FromPrivateKeyWithPassword(key []byte, password string) C
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*curve25519.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -77,8 +75,7 @@ func (this Curve25519) FromPublicKey(key []byte) Curve25519 {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*curve25519.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -157,8 +154,7 @@ func (this Curve25519) FromPrivateKeyDer(der []byte) Curve25519 {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*curve25519.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -171,7 +167,6 @@ func (this Curve25519) FromPublicKeyDer(der []byte) Curve25519 {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*curve25519.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }

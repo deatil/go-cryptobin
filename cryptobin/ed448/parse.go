@@ -2,7 +2,6 @@ package ed448
 
 import (
     "errors"
-    "crypto"
     "crypto/x509"
     "encoding/pem"
 
@@ -17,7 +16,7 @@ var (
 )
 
 // Parse PrivateKey From PEM
-func (this ED448) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
+func (this ED448) ParsePrivateKeyFromPEM(key []byte) (ed448.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -36,7 +35,7 @@ func (this ED448) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) 
 }
 
 // Parse PrivateKey From PEM With Password
-func (this ED448) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (crypto.PrivateKey, error) {
+func (this ED448) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (ed448.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -59,7 +58,7 @@ func (this ED448) ParsePrivateKeyFromPEMWithPassword(key []byte, password string
 }
 
 // Parse PublicKey From PEM
-func (this ED448) ParsePublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
+func (this ED448) ParsePublicKeyFromPEM(key []byte) (ed448.PublicKey, error) {
     var err error
 
     // Parse PEM block

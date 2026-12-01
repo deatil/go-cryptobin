@@ -43,8 +43,7 @@ func (this DH) FromPrivateKey(key []byte) DH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*dh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -60,8 +59,7 @@ func (this DH) FromPrivateKeyWithPassword(key []byte, password string) DH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*dh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -77,8 +75,7 @@ func (this DH) FromPublicKey(key []byte) DH {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*dh.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -181,8 +178,7 @@ func (this DH) FromPrivateKeyDer(der []byte) DH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*dh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -195,7 +191,6 @@ func (this DH) FromPublicKeyDer(der []byte) DH {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*dh.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }

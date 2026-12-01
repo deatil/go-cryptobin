@@ -2,7 +2,6 @@ package curve25519
 
 import (
     "errors"
-    "crypto"
     "encoding/pem"
 
     "github.com/deatil/go-cryptobin/pkcs8"
@@ -15,8 +14,7 @@ var (
     ErrNotPublicKey        = errors.New("key is not a valid curve25519 public key")
 )
 
-// 解析私钥
-func (this Curve25519) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
+func (this Curve25519) ParsePrivateKeyFromPEM(key []byte) (*curve25519.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -40,8 +38,7 @@ func (this Curve25519) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, er
     return pkey, nil
 }
 
-// 解析私钥带密码
-func (this Curve25519) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (crypto.PrivateKey, error) {
+func (this Curve25519) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (*curve25519.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -70,7 +67,7 @@ func (this Curve25519) ParsePrivateKeyFromPEMWithPassword(key []byte, password s
 }
 
 // 解析公钥
-func (this Curve25519) ParsePublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
+func (this Curve25519) ParsePublicKeyFromPEM(key []byte) (*curve25519.PublicKey, error) {
     var err error
 
     // Parse PEM block

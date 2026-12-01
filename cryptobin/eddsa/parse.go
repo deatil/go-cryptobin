@@ -2,7 +2,6 @@ package eddsa
 
 import (
     "errors"
-    "crypto"
     "crypto/x509"
     "crypto/ed25519"
     "encoding/pem"
@@ -17,7 +16,7 @@ var (
 )
 
 // 解析私钥
-func (this EdDSA) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) {
+func (this EdDSA) ParsePrivateKeyFromPEM(key []byte) (ed25519.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -41,8 +40,7 @@ func (this EdDSA) ParsePrivateKeyFromPEM(key []byte) (crypto.PrivateKey, error) 
     return pkey, nil
 }
 
-// 解析私钥带密码
-func (this EdDSA) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (crypto.PrivateKey, error) {
+func (this EdDSA) ParsePrivateKeyFromPEMWithPassword(key []byte, password string) (ed25519.PrivateKey, error) {
     var err error
 
     // Parse PEM block
@@ -71,7 +69,7 @@ func (this EdDSA) ParsePrivateKeyFromPEMWithPassword(key []byte, password string
 }
 
 // 解析公钥
-func (this EdDSA) ParsePublicKeyFromPEM(key []byte) (crypto.PublicKey, error) {
+func (this EdDSA) ParsePublicKeyFromPEM(key []byte) (ed25519.PublicKey, error) {
     var err error
 
     // Parse PEM block

@@ -59,7 +59,6 @@ func (this BIP0340) FromPrivateKey(key []byte) BIP0340 {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -83,7 +82,6 @@ func (this BIP0340) FromPrivateKeyWithPassword(key []byte, password string) BIP0
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -102,7 +100,6 @@ func (this BIP0340) FromPKCS1PrivateKey(key []byte) BIP0340 {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -119,7 +116,6 @@ func (this BIP0340) FromPKCS1PrivateKeyWithPassword(key []byte, password string)
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -138,7 +134,6 @@ func (this BIP0340) FromPKCS8PrivateKey(key []byte) BIP0340 {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -155,7 +150,6 @@ func (this BIP0340) FromPKCS8PrivateKeyWithPassword(key []byte, password string)
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -174,7 +168,6 @@ func (this BIP0340) FromPublicKey(key []byte) BIP0340 {
     }
 
     this.publicKey = publicKey
-
     return this
 }
 
@@ -195,7 +188,6 @@ func (this BIP0340) FromPKCS1PrivateKeyDer(der []byte) BIP0340 {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -209,7 +201,6 @@ func (this BIP0340) FromPKCS8PrivateKeyDer(der []byte) BIP0340 {
     }
 
     this.privateKey = privateKey
-
     return this
 }
 
@@ -223,7 +214,6 @@ func (this BIP0340) FromPublicKeyDer(der []byte) BIP0340 {
     }
 
     this.publicKey = publicKey
-
     return this
 }
 
@@ -345,7 +335,6 @@ func (this BIP0340) FromPrivateKeyBytes(priByte []byte) BIP0340 {
     }
 
     this.privateKey = priv
-
     return this
 }
 

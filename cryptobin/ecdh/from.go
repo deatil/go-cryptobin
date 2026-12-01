@@ -3,7 +3,6 @@ package ecdh
 import (
     "io"
     "crypto/rand"
-    "crypto/ecdh"
 
     "github.com/deatil/go-cryptobin/tool/pem"
 )
@@ -45,8 +44,7 @@ func (this ECDH) FromPrivateKey(key []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -62,8 +60,7 @@ func (this ECDH) FromPrivateKeyWithPassword(key []byte, password string) ECDH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -79,8 +76,7 @@ func (this ECDH) FromPublicKey(key []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*ecdh.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -100,8 +96,7 @@ func (this ECDH) FromPrivateKeyDer(der []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -119,8 +114,7 @@ func (this ECDH) FromPublicKeyDer(der []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*ecdh.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -138,8 +132,7 @@ func (this ECDH) FromECDHPrivateKey(key []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -155,8 +148,7 @@ func (this ECDH) FromECDHPrivateKeyWithPassword(key []byte, password string) ECD
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -172,8 +164,7 @@ func (this ECDH) FromECDHPublicKey(key []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*ecdh.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 
@@ -193,8 +184,7 @@ func (this ECDH) FromECDHPrivateKeyDer(der []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.privateKey = parsedKey.(*ecdh.PrivateKey)
-
+    this.privateKey = parsedKey
     return this
 }
 
@@ -212,8 +202,7 @@ func (this ECDH) FromECDHPublicKeyDer(der []byte) ECDH {
         return this.AppendError(err)
     }
 
-    this.publicKey = parsedKey.(*ecdh.PublicKey)
-
+    this.publicKey = parsedKey
     return this
 }
 

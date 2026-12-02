@@ -33,7 +33,7 @@ func (c *x521Curve) GenerateKey(rand io.Reader) (*PrivateKey, error) {
 
 func (c *x521Curve) NewPrivateKey(key []byte) (*PrivateKey, error) {
     if len(key) != ed521.SeedSize {
-        return nil, errors.New("go-cryptobin/ecdh: invalid private key size")
+        return nil, errors.New("go-cryptobin/ecdh: invalid X521 private key size")
     }
 
     return &PrivateKey{
@@ -44,12 +44,12 @@ func (c *x521Curve) NewPrivateKey(key []byte) (*PrivateKey, error) {
 
 func (c *x521Curve) PrivateKeyToPublicKey(key *PrivateKey) *PublicKey {
     if key.NamedCurve != c {
-        panic("go-cryptobin/ecdh: converting the wrong key type")
+        panic("go-cryptobin/ecdh: X521 converting the wrong key type")
     }
 
     x, err := ed521.NewKeyFromSeed(key.Bytes())
     if err != nil {
-        panic("go-cryptobin/ecdh: PrivateKey invalid")
+        panic("go-cryptobin/ecdh: invalid X521 PrivateKey")
     }
     pub := x.Public().(*ed521.PublicKey)
 
@@ -65,7 +65,7 @@ func (c *x521Curve) PrivateKeyToPublicKey(key *PrivateKey) *PublicKey {
 
 func (c *x521Curve) NewPublicKey(key []byte) (*PublicKey, error) {
     if len(key) != ed521.PublicKeySize {
-        return nil, errors.New("go-cryptobin/ecdh: invalid public key")
+        return nil, errors.New("go-cryptobin/ecdh: invalid X521 public key")
     }
 
     return &PublicKey{
@@ -79,7 +79,7 @@ func (c *x521Curve) ECDH(local *PrivateKey, remote *PublicKey) ([]byte, error) {
 
     xx, yy := ed521_curve.UnmarshalPoint(curve, remote.Bytes())
     if xx == nil {
-        return nil, errors.New("go-cryptobin/ecdh: failed to unmarshal ed521 curve point")
+        return nil, errors.New("go-cryptobin/ecdh: failed to unmarshal X521 curve point")
     }
 
 	h := make([]byte, 132)
@@ -88,7 +88,7 @@ func (c *x521Curve) ECDH(local *PrivateKey, remote *PublicKey) ([]byte, error) {
 
     x, _ := curve.ScalarMult(xx, yy, scalar)
 	if x.Sign() == 0 {
-		return nil, errors.New("go-cryptobin/ecdh: invalid shared secret")
+		return nil, errors.New("go-cryptobin/ecdh: invalid X521 shared secret")
 	}
 
     preMasterSecret := make([]byte, (curve.Params().BitSize+7)>>3)

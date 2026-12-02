@@ -38,7 +38,7 @@ func (c *x448Curve) GenerateKey(rand io.Reader) (*PrivateKey, error) {
 
 func (c *x448Curve) NewPrivateKey(key []byte) (*PrivateKey, error) {
     if len(key) != x448PrivateKeySize {
-        return nil, errors.New("go-cryptobin/ecdh: invalid private key size")
+        return nil, errors.New("go-cryptobin/ecdh: invalid X448 private key size")
     }
 
     return &PrivateKey{
@@ -49,7 +49,7 @@ func (c *x448Curve) NewPrivateKey(key []byte) (*PrivateKey, error) {
 
 func (c *x448Curve) PrivateKeyToPublicKey(key *PrivateKey) *PublicKey {
     if key.NamedCurve != c {
-        panic("go-cryptobin/ecdh: internal error: converting the wrong key type")
+        panic("go-cryptobin/ecdh: X448 converting the wrong key type")
     }
 
     x := x448.NewKeyFromSeed(key.Bytes()).Public()
@@ -65,7 +65,7 @@ func (c *x448Curve) PrivateKeyToPublicKey(key *PrivateKey) *PublicKey {
 
 func (c *x448Curve) NewPublicKey(key []byte) (*PublicKey, error) {
     if len(key) != x448PublicKeySize {
-        return nil, errors.New("go-cryptobin/ecdh: invalid public key")
+        return nil, errors.New("go-cryptobin/ecdh: invalid X448 public key")
     }
 
     return &PublicKey{

@@ -92,7 +92,7 @@ func MarshalSM2EnvelopedPrivateKey(
 
     cipher := opt.Cipher
     if cipher == nil {
-        err := errors.New("x509: unknown opts cipher")
+        err := errors.New("go-cryptobin/x509: unknown opts cipher")
         return nil, err
     }
 
@@ -102,7 +102,7 @@ func MarshalSM2EnvelopedPrivateKey(
     if opt.IsFill {
         size := (toEnveloped.Curve.Params().N.BitLen() + 7) / 8
         if toEnveloped.D.BitLen() > size*8 {
-            return nil, errors.New("x509: invalid private key")
+            return nil, errors.New("go-cryptobin/x509: invalid private key")
         }
 
         prikeyBytes = toEnveloped.D.FillBytes(make([]byte, size))
@@ -129,7 +129,7 @@ func MarshalSM2EnvelopedPrivateKey(
     var symEncryptedKey SM2EncryptedKey
     _, err = asn1.Unmarshal(encryptedKeyBytes, &symEncryptedKey)
     if err != nil {
-        return nil, errors.New("x509: sm2 encrypt key fail")
+        return nil, errors.New("go-cryptobin/x509: sm2 encrypt key fail")
     }
 
     symAlgo := pkix.AlgorithmIdentifier{
@@ -165,7 +165,7 @@ func ParseSM2EnvelopedPrivateKey(priv *sm2.PrivateKey, enveloped []byte) (*sm2.P
     var envelopedKey SM2EnvelopedKey
     _, err := asn1.Unmarshal(enveloped, &envelopedKey)
     if err != nil {
-        return nil, errors.New("x509: invalid asn1 format enveloped key")
+        return nil, errors.New("go-cryptobin/x509: invalid asn1 format enveloped key")
     }
 
     symAlgo := envelopedKey.Algo
@@ -208,7 +208,7 @@ func ParseSM2EnvelopedPrivateKey(priv *sm2.PrivateKey, enveloped []byte) (*sm2.P
     }
 
     if !sm2Key.PublicKey.Equal(pubKey) {
-        return nil, errors.New("x509: miss match key pair in enveloped data")
+        return nil, errors.New("go-cryptobin/x509: miss match key pair in enveloped data")
     }
 
     return sm2Key, nil

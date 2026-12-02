@@ -98,7 +98,7 @@ func SysCertPool() (*x509.CertPool, error) {
 // not affect any other pool.
 func SystemCertPool() (*CertPool, error) {
     if runtime.GOOS == "windows" {
-        return nil, errors.New("crypto/x509: system root pool is not available on Windows")
+        return nil, errors.New("go-cryptobin/x509: system root pool is not available on Windows")
     }
 
     return systemRootsPool().Clone(), systemRootsErr

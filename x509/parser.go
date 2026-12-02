@@ -36,7 +36,7 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
         !toplevel.ReadOptionalASN1(&permitted, &havePermitted, cryptobyte_asn1.Tag(0).ContextSpecific().Constructed()) ||
         !toplevel.ReadOptionalASN1(&excluded, &haveExcluded, cryptobyte_asn1.Tag(1).ContextSpecific().Constructed()) ||
         !toplevel.Empty() {
-        return false, errors.New("x509: invalid NameConstraints extension")
+        return false, errors.New("go-cryptobin/x509: invalid NameConstraints extension")
     }
 
     if !havePermitted && !haveExcluded || len(permitted) == 0 && len(excluded) == 0 {
@@ -44,7 +44,7 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
         //   “either the permittedSubtrees field
         //   or the excludedSubtrees MUST be
         //   present”
-        return false, errors.New("x509: empty name constraints extension")
+        return false, errors.New("go-cryptobin/x509: empty name constraints extension")
     }
 
     getValues := func(subtrees cryptobyte.String) (dnsNames []string, ips []*net.IPNet, emails, uriDomains []string, err error) {
@@ -53,7 +53,7 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
             var tag cryptobyte_asn1.Tag
             if !subtrees.ReadASN1(&seq, cryptobyte_asn1.SEQUENCE) ||
                 !seq.ReadAnyASN1(&value, &tag) {
-                return nil, nil, nil, nil, fmt.Errorf("x509: invalid NameConstraints extension")
+                return nil, nil, nil, nil, fmt.Errorf("go-cryptobin/x509: invalid NameConstraints extension")
             }
 
             var (
@@ -67,7 +67,7 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
             case dnsTag:
                 domain := string(value)
                 if err := isIA5String(domain); err != nil {
-                    return nil, nil, nil, nil, errors.New("x509: invalid constraint value: " + err.Error())
+                    return nil, nil, nil, nil, errors.New("go-cryptobin/x509: invalid constraint value: " + err.Error())
                 }
 
                 trimmedDomain := domain
@@ -79,7 +79,7 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
                     trimmedDomain = trimmedDomain[1:]
                 }
                 if _, ok := domainToReverseLabels(trimmedDomain); !ok {
-                    return nil, nil, nil, nil, fmt.Errorf("x509: failed to parse dnsName constraint %q", domain)
+                    return nil, nil, nil, nil, fmt.Errorf("go-cryptobin/x509: failed to parse dnsName constraint %q", domain)
                 }
                 dnsNames = append(dnsNames, domain)
 
@@ -97,11 +97,11 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
                     mask = value[16:]
 
                 default:
-                    return nil, nil, nil, nil, fmt.Errorf("x509: IP constraint contained value of length %d", l)
+                    return nil, nil, nil, nil, fmt.Errorf("go-cryptobin/x509: IP constraint contained value of length %d", l)
                 }
 
                 if !isValidIPMask(mask) {
-                    return nil, nil, nil, nil, fmt.Errorf("x509: IP constraint contained invalid mask %x", mask)
+                    return nil, nil, nil, nil, fmt.Errorf("go-cryptobin/x509: IP constraint contained invalid mask %x", mask)
                 }
 
                 ips = append(ips, &net.IPNet{IP: net.IP(ip), Mask: net.IPMask(mask)})
@@ -109,14 +109,14 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
             case emailTag:
                 constraint := string(value)
                 if err := isIA5String(constraint); err != nil {
-                    return nil, nil, nil, nil, errors.New("x509: invalid constraint value: " + err.Error())
+                    return nil, nil, nil, nil, errors.New("go-cryptobin/x509: invalid constraint value: " + err.Error())
                 }
 
                 // If the constraint contains an @ then
                 // it specifies an exact mailbox name.
                 if strings.Contains(constraint, "@") {
                     if _, ok := parseRFC2821Mailbox(constraint); !ok {
-                        return nil, nil, nil, nil, fmt.Errorf("x509: failed to parse rfc822Name constraint %q", constraint)
+                        return nil, nil, nil, nil, fmt.Errorf("go-cryptobin/x509: failed to parse rfc822Name constraint %q", constraint)
                     }
                 } else {
                     // Otherwise it's a domain name.
@@ -125,7 +125,7 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
                         domain = domain[1:]
                     }
                     if _, ok := domainToReverseLabels(domain); !ok {
-                        return nil, nil, nil, nil, fmt.Errorf("x509: failed to parse rfc822Name constraint %q", constraint)
+                        return nil, nil, nil, nil, fmt.Errorf("go-cryptobin/x509: failed to parse rfc822Name constraint %q", constraint)
                     }
                 }
                 emails = append(emails, constraint)
@@ -133,11 +133,11 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
             case uriTag:
                 domain := string(value)
                 if err := isIA5String(domain); err != nil {
-                    return nil, nil, nil, nil, errors.New("x509: invalid constraint value: " + err.Error())
+                    return nil, nil, nil, nil, errors.New("go-cryptobin/x509: invalid constraint value: " + err.Error())
                 }
 
                 if net.ParseIP(domain) != nil {
-                    return nil, nil, nil, nil, fmt.Errorf("x509: failed to parse URI constraint %q: cannot be IP address", domain)
+                    return nil, nil, nil, nil, fmt.Errorf("go-cryptobin/x509: failed to parse URI constraint %q: cannot be IP address", domain)
                 }
 
                 trimmedDomain := domain
@@ -149,7 +149,7 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
                     trimmedDomain = trimmedDomain[1:]
                 }
                 if _, ok := domainToReverseLabels(trimmedDomain); !ok {
-                    return nil, nil, nil, nil, fmt.Errorf("x509: failed to parse URI constraint %q", domain)
+                    return nil, nil, nil, nil, fmt.Errorf("go-cryptobin/x509: failed to parse URI constraint %q", domain)
                 }
                 uriDomains = append(uriDomains, domain)
 
@@ -175,17 +175,17 @@ func parseNameConstraintsExtension(out *Certificate, e pkix.Extension) (unhandle
 func parseCertificatePoliciesExtension(der cryptobyte.String) ([]asn1.ObjectIdentifier, error) {
     var oids []asn1.ObjectIdentifier
     if !der.ReadASN1(&der, cryptobyte_asn1.SEQUENCE) {
-        return nil, errors.New("x509: invalid certificate policies")
+        return nil, errors.New("go-cryptobin/x509: invalid certificate policies")
     }
 
     for !der.Empty() {
         var cp cryptobyte.String
         if !der.ReadASN1(&cp, cryptobyte_asn1.SEQUENCE) {
-            return nil, errors.New("x509: invalid certificate policies")
+            return nil, errors.New("go-cryptobin/x509: invalid certificate policies")
         }
         var oid asn1.ObjectIdentifier
         if !cp.ReadASN1ObjectIdentifier(&oid) {
-            return nil, errors.New("x509: invalid certificate policies")
+            return nil, errors.New("go-cryptobin/x509: invalid certificate policies")
         }
         oids = append(oids, oid)
     }

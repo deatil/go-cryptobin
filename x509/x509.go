@@ -87,7 +87,7 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
             publicKeyBytes = elliptic.Marshal(pub.Curve, pub.X, pub.Y)
             oid, ok := oidFromNamedCurve(pub.Curve)
             if !ok {
-                return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: unsupported elliptic curve")
+                return nil, pkix.AlgorithmIdentifier{}, errors.New("go-cryptobin/x509: unsupported elliptic curve")
             }
             publicKeyAlgorithm.Algorithm = oidPublicKeyECDSA
             var paramBytes []byte
@@ -106,7 +106,7 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
             } else {
                 oid, ok := oidFromECDHCurve(pub.Curve())
                 if !ok {
-                    return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: unsupported elliptic curve")
+                    return nil, pkix.AlgorithmIdentifier{}, errors.New("go-cryptobin/x509: unsupported elliptic curve")
                 }
                 publicKeyAlgorithm.Algorithm = oidPublicKeyECDSA
                 var paramBytes []byte
@@ -119,7 +119,7 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
         case *mldsa.PublicKey:
             oid, ok := oidFromMLDSAParameters(pub.Parameters())
             if !ok {
-                return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: unsupported ML-DSA parameters")
+                return nil, pkix.AlgorithmIdentifier{}, errors.New("go-cryptobin/x509: unsupported ML-DSA parameters")
             }
             publicKeyBytes = pub.Bytes()
             publicKeyAlgorithm.Algorithm = oid
@@ -133,7 +133,7 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
             publicKeyBytes = elliptic.Marshal(pub.Curve, pub.X, pub.Y)
             oid, ok := oidFromNamedCurve(pub.Curve)
             if !ok {
-                return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: unsupported SM2 curve")
+                return nil, pkix.AlgorithmIdentifier{}, errors.New("go-cryptobin/x509: unsupported SM2 curve")
             }
 
             publicKeyAlgorithm.Algorithm = oidPublicKeyECDSA
@@ -174,7 +174,7 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
             publicKeyBytes = pki.PublicKey.RightAlign()
             publicKeyAlgorithm = pki.Algorithm
         default:
-            return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: only RSA and ECDSA(SM2) public keys supported")
+            return nil, pkix.AlgorithmIdentifier{}, errors.New("go-cryptobin/x509: only RSA and ECDSA(SM2) public keys supported")
     }
 
     return publicKeyBytes, publicKeyAlgorithm, nil
@@ -190,7 +190,7 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
             // RSA public keys must have a NULL in the parameters
             // (https://tools.ietf.org/html/rfc3279#section-2.3.1).
             if !bytes.Equal(params.FullBytes, asn1Null) {
-                return nil, errors.New("x509: RSA key missing NULL parameters")
+                return nil, errors.New("go-cryptobin/x509: RSA key missing NULL parameters")
             }
 
             p := new(rsaPublicKey)
@@ -199,14 +199,14 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 return nil, err
             }
             if len(rest) != 0 {
-                return nil, errors.New("x509: trailing data after RSA public key")
+                return nil, errors.New("go-cryptobin/x509: trailing data after RSA public key")
             }
 
             if p.N.Sign() <= 0 {
-                return nil, errors.New("x509: RSA modulus is not a positive number")
+                return nil, errors.New("go-cryptobin/x509: RSA modulus is not a positive number")
             }
             if p.E <= 0 {
-                return nil, errors.New("x509: RSA public exponent is not a positive number")
+                return nil, errors.New("go-cryptobin/x509: RSA public exponent is not a positive number")
             }
 
             pub := &rsa.PublicKey{
@@ -221,7 +221,7 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 return nil, err
             }
             if len(rest) != 0 {
-                return nil, errors.New("x509: trailing data after DSA public key")
+                return nil, errors.New("go-cryptobin/x509: trailing data after DSA public key")
             }
 
             paramsData := params.FullBytes
@@ -231,11 +231,11 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 return nil, err
             }
             if len(rest) != 0 {
-                return nil, errors.New("x509: trailing data after DSA parameters")
+                return nil, errors.New("go-cryptobin/x509: trailing data after DSA parameters")
             }
 
             if p.Sign() <= 0 || params.P.Sign() <= 0 || params.Q.Sign() <= 0 || params.G.Sign() <= 0 {
-                return nil, errors.New("x509: zero or negative DSA parameter")
+                return nil, errors.New("go-cryptobin/x509: zero or negative DSA parameter")
             }
 
             pub := &dsa.PublicKey{
@@ -256,17 +256,17 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 return nil, err
             }
             if len(rest) != 0 {
-                return nil, errors.New("x509: trailing data after ECDSA parameters")
+                return nil, errors.New("go-cryptobin/x509: trailing data after ECDSA parameters")
             }
 
             namedCurve := namedCurveFromOID(*namedCurveOID)
             if namedCurve == nil {
-                return nil, errors.New("x509: unsupported elliptic curve")
+                return nil, errors.New("go-cryptobin/x509: unsupported elliptic curve")
             }
 
             x, y := elliptic.Unmarshal(namedCurve, data)
             if x == nil {
-                return nil, errors.New("x509: failed to unmarshal elliptic curve point")
+                return nil, errors.New("go-cryptobin/x509: failed to unmarshal elliptic curve point")
             }
 
             var pub any
@@ -290,44 +290,44 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
             // RFC 8410, Section 3
             // > For all of the OIDs, the parameters MUST be absent.
             if len(params.FullBytes) != 0 {
-                return nil, errors.New("x509: Ed25519 key encoded with illegal parameters")
+                return nil, errors.New("go-cryptobin/x509: Ed25519 key encoded with illegal parameters")
             }
             if len(data) != ed25519.PublicKeySize {
-                return nil, errors.New("x509: wrong Ed25519 public key size")
+                return nil, errors.New("go-cryptobin/x509: wrong Ed25519 public key size")
             }
             return ed25519.PublicKey(data), nil
         case MLDSA:
             if len(params.FullBytes) != 0 {
-                return nil, errors.New("x509: ML-DSA key encoded with illegal parameters")
+                return nil, errors.New("go-cryptobin/x509: ML-DSA key encoded with illegal parameters")
             }
 
             params, ok := mldsaParametersFromOID(oid)
             if !ok {
-                return nil, errors.New("x509: unsupported ML-DSA parameters")
+                return nil, errors.New("go-cryptobin/x509: unsupported ML-DSA parameters")
             }
 
             return mldsa.NewPublicKey(params, data)
         case GOST3410:
             keyBytes, err := asn1.Marshal(*keyData)
             if err != nil {
-                return nil, errors.New("x509: failed to unmarshal GOST publickey")
+                return nil, errors.New("go-cryptobin/x509: failed to unmarshal GOST publickey")
             }
 
             pub, err := gost.ParsePublicKey(keyBytes)
             if err != nil {
-                return nil, errors.New("x509: failed to unmarshal GOST curve point")
+                return nil, errors.New("go-cryptobin/x509: failed to unmarshal GOST curve point")
             }
 
             return pub, nil
         case ElGamal:
             keyBytes, err := asn1.Marshal(*keyData)
             if err != nil {
-                return nil, errors.New("x509: failed to unmarshal ElGamal publickey")
+                return nil, errors.New("go-cryptobin/x509: failed to unmarshal ElGamal publickey")
             }
 
             pub, err := elgamal.ParsePKCS8PublicKey(keyBytes)
             if err != nil {
-                return nil, errors.New("x509: failed to unmarshal ElGamal publickey")
+                return nil, errors.New("go-cryptobin/x509: failed to unmarshal ElGamal publickey")
             }
 
             return pub, nil
@@ -337,7 +337,7 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 // RFC 8410, Section 3
                 // > For all of the OIDs, the parameters MUST be absent.
                 if len(params.FullBytes) != 0 {
-                    return nil, errors.New("x509: X25519 key encoded with illegal parameters")
+                    return nil, errors.New("go-cryptobin/x509: X25519 key encoded with illegal parameters")
                 }
                 return ecdh.X25519().NewPublicKey(data)
             case oid.Equal(oidPublicKeyMLKEM768):
@@ -345,17 +345,17 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 // > The parameters field of the AlgorithmIdentifier for the ML-KEM
                 // > public key MUST be absent.
                 if len(params.FullBytes) != 0 {
-                    return nil, errors.New("x509: ML-KEM-768 key encoded with illegal parameters")
+                    return nil, errors.New("go-cryptobin/x509: ML-KEM-768 key encoded with illegal parameters")
                 }
                 return mlkem.NewEncapsulationKey768(data)
             case oid.Equal(oidPublicKeyMLKEM1024):
                 if len(params.FullBytes) != 0 {
-                    return nil, errors.New("x509: ML-KEM-1024 key encoded with illegal parameters")
+                    return nil, errors.New("go-cryptobin/x509: ML-KEM-1024 key encoded with illegal parameters")
                 }
                 return mlkem.NewEncapsulationKey1024(data)
             }
 
-            return nil, errors.New("x509: unknown public key algorithm")
+            return nil, errors.New("go-cryptobin/x509: unknown public key algorithm")
     }
 }
 
@@ -369,7 +369,7 @@ func ParsePKIXPublicKey(derBytes []byte) (pub any, err error) {
 	if rest, err := asn1.Unmarshal(derBytes, &pki); err != nil {
 		return nil, err
 	} else if len(rest) != 0 {
-		return nil, errors.New("x509: trailing data after ASN.1 of public-key")
+		return nil, errors.New("go-cryptobin/x509: trailing data after ASN.1 of public-key")
 	}
 
     algo := getPublicKeyAlgorithmFromOID(pki.Algorithm.Algorithm)
@@ -1171,13 +1171,13 @@ type Certificate struct {
 
 // ErrUnsupportedAlgorithm results from attempting to perform an operation that
 // involves algorithms that are not currently implemented.
-var ErrUnsupportedAlgorithm = errors.New("x509: cannot verify signature: algorithm unimplemented")
+var ErrUnsupportedAlgorithm = errors.New("go-cryptobin/x509: cannot verify signature: algorithm unimplemented")
 
 // An InsecureAlgorithmError
 type InsecureAlgorithmError SignatureAlgorithm
 
 func (e InsecureAlgorithmError) Error() string {
-    return fmt.Sprintf("x509: cannot verify signature: insecure algorithm %v", SignatureAlgorithm(e))
+    return fmt.Sprintf("go-cryptobin/x509: cannot verify signature: insecure algorithm %v", SignatureAlgorithm(e))
 }
 
 // ConstraintViolationError results when a requested usage is not permitted by
@@ -1186,7 +1186,7 @@ func (e InsecureAlgorithmError) Error() string {
 type ConstraintViolationError struct{}
 
 func (ConstraintViolationError) Error() string {
-    return "x509: invalid signature: parent certificate cannot sign this kind of certificate"
+    return "go-cryptobin/x509: invalid signature: parent certificate cannot sign this kind of certificate"
 }
 
 func (c *Certificate) Equal(other *Certificate) bool {
@@ -1293,11 +1293,11 @@ func (c *Certificate) CheckSignature(algo SignatureAlgorithm, signed, signature 
 }
 
 func signaturePublicKeyAlgoMismatchError(expectedPubKeyAlgo PublicKeyAlgorithm, pubKey any) error {
-    return fmt.Errorf("x509: signature algorithm specifies an %s public key, but have public key of type %T", expectedPubKeyAlgo.String(), pubKey)
+    return fmt.Errorf("go-cryptobin/x509: signature algorithm specifies an %s public key, but have public key of type %T", expectedPubKeyAlgo.String(), pubKey)
 }
 
 func signatureMLDSAParametersMismatchError(expectedSigAlgo SignatureAlgorithm, pubKey *mldsa.PublicKey) error {
-    return fmt.Errorf("x509: signature algorithm specifies an ML-DSA public key with %s parameters, but have a public key with %s parameters", expectedSigAlgo, pubKey.Parameters())
+    return fmt.Errorf("go-cryptobin/x509: signature algorithm specifies an ML-DSA public key with %s parameters, but have a public key with %s parameters", expectedSigAlgo, pubKey.Parameters())
 }
 
 // CheckSignature verifies that signature is a valid signature over signed from
@@ -1380,13 +1380,13 @@ func checkSignature(algo SignatureAlgorithm, signed, signature []byte, publicKey
             if rest, err := asn1.Unmarshal(signature, dsaSig); err != nil {
                 return err
             } else if len(rest) != 0 {
-                return errors.New("x509: trailing data after DSA signature")
+                return errors.New("go-cryptobin/x509: trailing data after DSA signature")
             }
             if dsaSig.R.Sign() <= 0 || dsaSig.S.Sign() <= 0 {
-                return errors.New("x509: DSA signature contained zero or negative values")
+                return errors.New("go-cryptobin/x509: DSA signature contained zero or negative values")
             }
             if !dsa.Verify(pub, fnHash(), dsaSig.R, dsaSig.S) {
-                return errors.New("x509: DSA verification failure")
+                return errors.New("go-cryptobin/x509: DSA verification failure")
             }
             return
         case *ecdsa.PublicKey:
@@ -1394,27 +1394,27 @@ func checkSignature(algo SignatureAlgorithm, signed, signature []byte, publicKey
             if rest, err := asn1.Unmarshal(signature, ecdsaSig); err != nil {
                 return err
             } else if len(rest) != 0 {
-                return errors.New("x509: trailing data after ECDSA signature")
+                return errors.New("go-cryptobin/x509: trailing data after ECDSA signature")
             }
 
             if ecdsaSig.R.Sign() <= 0 || ecdsaSig.S.Sign() <= 0 {
-                return errors.New("x509: ECDSA signature contained zero or negative values")
+                return errors.New("go-cryptobin/x509: ECDSA signature contained zero or negative values")
             }
 
             if !ecdsa.Verify(pub, fnHash(), ecdsaSig.R, ecdsaSig.S) {
-                return errors.New("x509: ECDSA verification failure")
+                return errors.New("go-cryptobin/x509: ECDSA verification failure")
             }
 
             return
         case *sm2.PublicKey:
             if !pub.Verify(signed, signature, nil) {
-                return errors.New("x509: SM2 verification failure")
+                return errors.New("go-cryptobin/x509: SM2 verification failure")
             }
 
             return
         case ed25519.PublicKey:
             if !ed25519.Verify(pub, fnHash(), signature) {
-                return errors.New("x509: Ed25519 verification failure")
+                return errors.New("go-cryptobin/x509: Ed25519 verification failure")
             }
 
             return
@@ -1437,24 +1437,24 @@ func checkSignature(algo SignatureAlgorithm, signed, signature []byte, publicKey
                         return signatureMLDSAParametersMismatchError(algo, pub)
                     }
                 default:
-                    return fmt.Errorf("x509: unknown ML-DSA parameters: %s", pub.Parameters())
+                    return fmt.Errorf("go-cryptobin/x509: unknown ML-DSA parameters: %s", pub.Parameters())
             }
 
             if err := mldsa.Verify(pub, signed, signature, nil); err != nil {
-                return fmt.Errorf("x509: ML-DSA verification failure: %w", err)
+                return fmt.Errorf("go-cryptobin/x509: ML-DSA verification failure: %w", err)
             }
             return    
         case *gost.PublicKey:
             ok, _ := gost.Verify(pub, fnHash(), signature)
             if !ok {
-                return errors.New("x509: GOST verification failure")
+                return errors.New("go-cryptobin/x509: GOST verification failure")
             }
 
             return
         case *elgamal.PublicKey:
             ok, _ := pub.Verify(fnHash(), signature)
             if !ok {
-                return errors.New("x509: elgamal verification failure")
+                return errors.New("go-cryptobin/x509: elgamal verification failure")
             }
 
             return
@@ -1472,7 +1472,7 @@ func (c *Certificate) CheckCRLSignature(crl *pkix.CertificateList) error {
 type UnhandledCriticalExtension struct{}
 
 func (h UnhandledCriticalExtension) Error() string {
-    return "x509: unhandled critical extension"
+    return "go-cryptobin/x509: unhandled critical extension"
 }
 
 type basicConstraints struct {
@@ -1539,7 +1539,7 @@ func parseSANExtension(value []byte) (dnsNames, emailAddresses []string, ipAddre
     if rest, err = asn1.Unmarshal(value, &seq); err != nil {
         return
     } else if len(rest) != 0 {
-        err = errors.New("x509: trailing data after X.509 extension")
+        err = errors.New("go-cryptobin/x509: trailing data after X.509 extension")
         return
     }
     if !seq.IsCompound || seq.Tag != 16 || seq.Class != 0 {
@@ -1558,7 +1558,7 @@ func parseSANExtension(value []byte) (dnsNames, emailAddresses []string, ipAddre
             case nameTypeEmail:
                 email := string(v.Bytes)
                 if err = isIA5String(email); err != nil {
-                    err = errors.New("x509: SAN rfc822Name is malformed")
+                    err = errors.New("go-cryptobin/x509: SAN rfc822Name is malformed")
                     return
                 }
 
@@ -1566,7 +1566,7 @@ func parseSANExtension(value []byte) (dnsNames, emailAddresses []string, ipAddre
             case nameTypeDNS:
                 name := string(v.Bytes)
                 if err = isIA5String(name); err != nil {
-                    err = errors.New("x509: SAN dNSName is malformed")
+                    err = errors.New("go-cryptobin/x509: SAN dNSName is malformed")
                     return
                 }
 
@@ -1574,19 +1574,19 @@ func parseSANExtension(value []byte) (dnsNames, emailAddresses []string, ipAddre
             case nameTypeURI:
                 uriStr := string(v.Bytes)
                 if err = isIA5String(uriStr); err != nil {
-                    err = errors.New("x509: SAN uniformResourceIdentifier is malformed")
+                    err = errors.New("go-cryptobin/x509: SAN uniformResourceIdentifier is malformed")
                     return
                 }
 
                 uri, e := url.Parse(uriStr)
                 if e != nil {
-                    err = fmt.Errorf("x509: cannot parse URI %q: %s", uriStr, err)
+                    err = fmt.Errorf("go-cryptobin/x509: cannot parse URI %q: %s", uriStr, err)
                     return
                 }
 
                 if len(uri.Host) > 0 {
                     if _, ok := domainToReverseLabels(uri.Host); !ok {
-                        err = fmt.Errorf("x509: cannot parse URI %q: invalid domain", uriStr)
+                        err = fmt.Errorf("go-cryptobin/x509: cannot parse URI %q: invalid domain", uriStr)
                         return
                     }
                 }
@@ -1598,7 +1598,7 @@ func parseSANExtension(value []byte) (dnsNames, emailAddresses []string, ipAddre
                     case net.IPv4len, net.IPv6len:
                         ipAddresses = append(ipAddresses, v.Bytes)
                     default:
-                        err = errors.New("x509: certificate contained IP address of length " + strconv.Itoa(len(v.Bytes)))
+                        err = errors.New("go-cryptobin/x509: certificate contained IP address of length " + strconv.Itoa(len(v.Bytes)))
                         return
                 }
         }
@@ -1632,13 +1632,13 @@ func parseCertificate(in *certificate) (*Certificate, error) {
     if rest, err := asn1.Unmarshal(in.TBSCertificate.Subject.FullBytes, &subject); err != nil {
         return nil, err
     } else if len(rest) != 0 {
-        return nil, errors.New("x509: trailing data after X.509 subject")
+        return nil, errors.New("go-cryptobin/x509: trailing data after X.509 subject")
     }
 
     if rest, err := asn1.Unmarshal(in.TBSCertificate.Issuer.FullBytes, &issuer); err != nil {
         return nil, err
     } else if len(rest) != 0 {
-        return nil, errors.New("x509: trailing data after X.509 subject")
+        return nil, errors.New("go-cryptobin/x509: trailing data after X.509 subject")
     }
 
     out.Issuer.FillFromRDNSequence(&issuer)
@@ -1659,7 +1659,7 @@ func parseCertificate(in *certificate) (*Certificate, error) {
                 if rest, err := asn1.Unmarshal(e.Value, &usageBits); err != nil {
                     return nil, err
                 } else if len(rest) != 0 {
-                    return nil, errors.New("x509: trailing data after X.509 KeyUsage")
+                    return nil, errors.New("go-cryptobin/x509: trailing data after X.509 KeyUsage")
                 }
 
                 var usage int
@@ -1676,7 +1676,7 @@ func parseCertificate(in *certificate) (*Certificate, error) {
                 if rest, err := asn1.Unmarshal(e.Value, &constraints); err != nil {
                     return nil, err
                 } else if len(rest) != 0 {
-                    return nil, errors.New("x509: trailing data after X.509 BasicConstraints")
+                    return nil, errors.New("go-cryptobin/x509: trailing data after X.509 BasicConstraints")
                 }
 
                 out.BasicConstraintsValid = true
@@ -1719,7 +1719,7 @@ func parseCertificate(in *certificate) (*Certificate, error) {
                 if rest, err := asn1.Unmarshal(e.Value, &cdp); err != nil {
                     return nil, err
                 } else if len(rest) != 0 {
-                    return nil, errors.New("x509: trailing data after X.509 CRL distribution point")
+                    return nil, errors.New("go-cryptobin/x509: trailing data after X.509 CRL distribution point")
                 }
 
                 for _, dp := range cdp {
@@ -1747,7 +1747,7 @@ func parseCertificate(in *certificate) (*Certificate, error) {
                 if rest, err := asn1.Unmarshal(e.Value, &a); err != nil {
                     return nil, err
                 } else if len(rest) != 0 {
-                    return nil, errors.New("x509: trailing data after X.509 authority key-id")
+                    return nil, errors.New("go-cryptobin/x509: trailing data after X.509 authority key-id")
                 }
                 out.AuthorityKeyId = a.Id
 
@@ -1764,7 +1764,7 @@ func parseCertificate(in *certificate) (*Certificate, error) {
                 if rest, err := asn1.Unmarshal(e.Value, &keyUsage); err != nil {
                     return nil, err
                 } else if len(rest) != 0 {
-                    return nil, errors.New("x509: trailing data after X.509 ExtendedKeyUsage")
+                    return nil, errors.New("go-cryptobin/x509: trailing data after X.509 ExtendedKeyUsage")
                 }
 
                 for _, u := range keyUsage {
@@ -1781,7 +1781,7 @@ func parseCertificate(in *certificate) (*Certificate, error) {
                 if rest, err := asn1.Unmarshal(e.Value, &keyid); err != nil {
                     return nil, err
                 } else if len(rest) != 0 {
-                    return nil, errors.New("x509: trailing data after X.509 key-id")
+                    return nil, errors.New("go-cryptobin/x509: trailing data after X.509 key-id")
                 }
                 out.SubjectKeyId = keyid
 
@@ -1801,7 +1801,7 @@ func parseCertificate(in *certificate) (*Certificate, error) {
             if rest, err := asn1.Unmarshal(e.Value, &aia); err != nil {
                 return nil, err
             } else if len(rest) != 0 {
-                return nil, errors.New("x509: trailing data after X.509 authority information")
+                return nil, errors.New("go-cryptobin/x509: trailing data after X.509 authority information")
             }
 
             for _, v := range aia {
@@ -2260,7 +2260,7 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
                     hashFunc = SHA512
                     sigAlgo.Algorithm = oidSignatureECDSAWithSHA512
                 default:
-                    err = errors.New("x509: unknown elliptic curve")
+                    err = errors.New("go-cryptobin/x509: unknown elliptic curve")
             }
 
         case ed25519.PublicKey:
@@ -2279,7 +2279,7 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
             case mldsa.MLDSA87():
                 sigAlgo.Algorithm = oidPublicKeyMLDSA87
             default:
-                err = fmt.Errorf("x509: unsupported ML-DSA parameters: %s", pub.Parameters())
+                err = fmt.Errorf("go-cryptobin/x509: unsupported ML-DSA parameters: %s", pub.Parameters())
             }
 
         case *sm2.PublicKey:
@@ -2289,7 +2289,7 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
                     hashFunc = SM3
                     sigAlgo.Algorithm = oidSignatureSM2WithSM3
                 default:
-                    err = errors.New("x509: unknown SM2 curve")
+                    err = errors.New("go-cryptobin/x509: unknown SM2 curve")
             }
 
         case *gost.PublicKey:
@@ -2306,7 +2306,7 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
                     hashFunc = GOST34112012512
                     sigAlgo.Algorithm = oidSignatureGOST3410WithGOST34112012512
                 default:
-                    err = errors.New("x509: unknown GOST3410 curve")
+                    err = errors.New("go-cryptobin/x509: unknown GOST3410 curve")
             }
 
         case *elgamal.PublicKey:
@@ -2318,7 +2318,7 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
             }
 
         default:
-            err = errors.New("x509: only RSA, SM2, GOST3410, ElGamal and ECDSA keys supported")
+            err = errors.New("go-cryptobin/x509: only RSA, SM2, GOST3410, ElGamal and ECDSA keys supported")
     }
 
     if err != nil {
@@ -2333,13 +2333,13 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
     for _, details := range signatureAlgorithmDetails {
         if details.algo == requestedSigAlgo {
             if details.pubKeyAlgo != pubType {
-                err = errors.New("x509: requested SignatureAlgorithm does not match private key type")
+                err = errors.New("go-cryptobin/x509: requested SignatureAlgorithm does not match private key type")
                 return
             }
 
             sigAlgo.Algorithm, hashFunc = details.oid, details.hash
             if hashFunc == 0 && (pubType != Ed25519 && pubType != MLDSA) {
-                err = errors.New("x509: cannot sign with hash function requested")
+                err = errors.New("go-cryptobin/x509: cannot sign with hash function requested")
                 return
             }
 
@@ -2352,7 +2352,7 @@ func signingParamsForPublicKey(pub any, requestedSigAlgo SignatureAlgorithm) (ha
     }
 
     if !found {
-        err = errors.New("x509: unknown SignatureAlgorithm")
+        err = errors.New("go-cryptobin/x509: unknown SignatureAlgorithm")
     }
 
     return
@@ -2400,7 +2400,7 @@ func ParseDERCRL(derBytes []byte) (*pkix.CertificateList, error) {
     if rest, err := asn1.Unmarshal(derBytes, certList); err != nil {
         return nil, err
     } else if len(rest) != 0 {
-        return nil, errors.New("x509: trailing data after CRL")
+        return nil, errors.New("go-cryptobin/x509: trailing data after CRL")
     }
     return certList, nil
 }
@@ -2415,7 +2415,7 @@ func (c *Certificate) CreateCRL(rand io.Reader, priv any, revokedCerts []pkix.Re
         case *dsa.PrivateKey:
             pubKey = &prikey.PublicKey
         default:
-            return nil, errors.New("x509: certificate private key does not implement crypto.Signer")
+            return nil, errors.New("go-cryptobin/x509: certificate private key does not implement crypto.Signer")
     }
 
     hashFunc, signatureAlgorithm, err := signingParamsForPublicKey(pubKey, 0)
@@ -2571,7 +2571,7 @@ func newRawAttributes(attributes []pkix.AttributeTypeAndValueSET) ([]asn1.RawVal
         return nil, err
     }
     if len(rest) != 0 {
-        return nil, errors.New("x509: failed to unmarshal raw CSR Attributes")
+        return nil, errors.New("go-cryptobin/x509: failed to unmarshal raw CSR Attributes")
     }
     return rawAttributes, nil
 }
@@ -2641,7 +2641,7 @@ func CreateCertificateRequest(rand io.Reader, template *CertificateRequest, priv
         case *dsa.PrivateKey:
             pubKey = &prikey.PublicKey
         default:
-            return nil, errors.New("x509: certificate private key does not implement crypto.Signer")
+            return nil, errors.New("go-cryptobin/x509: certificate private key does not implement crypto.Signer")
     }
 
     var hashFunc Hash
@@ -2867,7 +2867,7 @@ func parseCertificateRequest(in *certificateRequest) (*CertificateRequest, error
     if rest, err := asn1.Unmarshal(in.TBSCSR.Subject.FullBytes, &subject); err != nil {
         return nil, err
     } else if len(rest) != 0 {
-        return nil, errors.New("x509: trailing data after X.509 Subject")
+        return nil, errors.New("go-cryptobin/x509: trailing data after X.509 Subject")
     }
 
     out.Subject.FillFromRDNSequence(&subject)
@@ -3020,7 +3020,7 @@ func (c *Certificate) FromX509Certificate(x509Cert *x509.Certificate) {
 // includes *rsa.PublicKey and *ecdsa.PublicKey.)
 func CreateCertificate(rand io.Reader, template, parent *Certificate, publicKey any, priv any) ([]byte, error) {
     if template.SerialNumber == nil {
-        return nil, errors.New("x509: no SerialNumber given")
+        return nil, errors.New("go-cryptobin/x509: no SerialNumber given")
     }
 
     var pubKey crypto.PublicKey
@@ -3030,7 +3030,7 @@ func CreateCertificate(rand io.Reader, template, parent *Certificate, publicKey 
         case *dsa.PrivateKey:
             pubKey = &prikey.PublicKey
         default:
-            return nil, errors.New("x509: certificate private key does not implement crypto.Signer")
+            return nil, errors.New("go-cryptobin/x509: certificate private key does not implement crypto.Signer")
     }
 
     hashFunc, signatureAlgorithm, err := signingParamsForPublicKey(pubKey, template.SignatureAlgorithm)

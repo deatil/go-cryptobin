@@ -12,14 +12,14 @@ import (
 
 func forEachSAN(der cryptobyte.String, callback func(tag int, data []byte) error) error {
     if !der.ReadASN1(&der, cryptobyte_asn1.SEQUENCE) {
-        return errors.New("x509: invalid subject alternative names")
+        return errors.New("go-cryptobin/x509: invalid subject alternative names")
     }
 
     for !der.Empty() {
         var san cryptobyte.String
         var tag cryptobyte_asn1.Tag
         if !der.ReadAnyASN1(&san, &tag) {
-            return errors.New("x509: invalid subject alternative name")
+            return errors.New("go-cryptobin/x509: invalid subject alternative name")
         }
 
         if err := callback(int(tag^0x80), san); err != nil {
@@ -34,7 +34,7 @@ func isIA5String(s string) error {
     for _, r := range s {
         // Per RFC5280 "IA5String is limited to the set of ASCII characters"
         if r > unicode.MaxASCII {
-            return fmt.Errorf("x509: %q cannot be encoded as an IA5String", s)
+            return fmt.Errorf("go-cryptobin/x509: %q cannot be encoded as an IA5String", s)
         }
     }
 

@@ -1488,9 +1488,9 @@ var unknownAuthorityErrorTests = []struct {
     cert     string
     expected string
 }{
-    {"self-signed, cn", selfSignedWithCommonName, "x509: certificate signed by unknown authority (possibly because of \"empty\" while trying to verify candidate authority certificate \"test\")"},
-    {"self-signed, no cn, org", selfSignedNoCommonNameWithOrgName, "x509: certificate signed by unknown authority (possibly because of \"empty\" while trying to verify candidate authority certificate \"ca\")"},
-    {"self-signed, no cn, no org", selfSignedNoCommonNameNoOrgName, "x509: certificate signed by unknown authority (possibly because of \"empty\" while trying to verify candidate authority certificate \"serial:0\")"},
+    {"self-signed, cn", selfSignedWithCommonName, "go-cryptobin/x509: certificate signed by unknown authority (possibly because of \"empty\" while trying to verify candidate authority certificate \"test\")"},
+    {"self-signed, no cn, org", selfSignedNoCommonNameWithOrgName, "go-cryptobin/x509: certificate signed by unknown authority (possibly because of \"empty\" while trying to verify candidate authority certificate \"ca\")"},
+    {"self-signed, no cn, no org", selfSignedNoCommonNameNoOrgName, "go-cryptobin/x509: certificate signed by unknown authority (possibly because of \"empty\" while trying to verify candidate authority certificate \"serial:0\")"},
 }
 
 func TestUnknownAuthorityError(t *testing.T) {
@@ -2435,7 +2435,7 @@ func TestPathBuilding(t *testing.T) {
                     },
                 },
             },
-            expectedErr: "x509: a root or intermediate certificate is not authorized to sign for this name: DNS name \"beep.com\" is not permitted by any constraint",
+            expectedErr: "go-cryptobin/x509: a root or intermediate certificate is not authorized to sign for this name: DNS name \"beep.com\" is not permitted by any constraint",
         },
         {
             // A name constraint on the intermediate does not apply to the intermediate
@@ -2522,7 +2522,7 @@ func TestEKUEnforcement(t *testing.T) {
             inters:     []ekuDescs{ekuDescs{EKUs: []ExtKeyUsage{ExtKeyUsageServerAuth, ExtKeyUsageClientAuth}}},
             leaf:       ekuDescs{EKUs: []ExtKeyUsage{ExtKeyUsageServerAuth, ExtKeyUsageClientAuth}},
             verifyEKUs: []ExtKeyUsage{ExtKeyUsageServerAuth},
-            err:        "x509: certificate specifies an incompatible key usage",
+            err:        "go-cryptobin/x509: certificate specifies an incompatible key usage",
         },
         {
             name:       "valid, two EKUs, one path",
@@ -2542,7 +2542,7 @@ func TestEKUEnforcement(t *testing.T) {
             },
             leaf:       ekuDescs{EKUs: []ExtKeyUsage{ExtKeyUsageServerAuth}},
             verifyEKUs: []ExtKeyUsage{ExtKeyUsageServerAuth, ExtKeyUsageClientAuth},
-            err:        "x509: certificate specifies an incompatible key usage",
+            err:        "go-cryptobin/x509: certificate specifies an incompatible key usage",
         },
         {
             name:       "valid, intermediate has no EKU",
@@ -2557,7 +2557,7 @@ func TestEKUEnforcement(t *testing.T) {
             inters:     []ekuDescs{ekuDescs{}},
             leaf:       ekuDescs{EKUs: []ExtKeyUsage{ExtKeyUsageServerAuth}},
             verifyEKUs: []ExtKeyUsage{ExtKeyUsageServerAuth, ExtKeyUsageClientAuth},
-            err:        "x509: certificate specifies an incompatible key usage",
+            err:        "go-cryptobin/x509: certificate specifies an incompatible key usage",
         },
         {
             name:       "invalid, intermediate has unknown EKU",
@@ -2565,7 +2565,7 @@ func TestEKUEnforcement(t *testing.T) {
             inters:     []ekuDescs{ekuDescs{Unknown: []asn1.ObjectIdentifier{{1, 2, 3}}}},
             leaf:       ekuDescs{EKUs: []ExtKeyUsage{ExtKeyUsageServerAuth}},
             verifyEKUs: []ExtKeyUsage{ExtKeyUsageServerAuth},
-            err:        "x509: certificate specifies an incompatible key usage",
+            err:        "go-cryptobin/x509: certificate specifies an incompatible key usage",
         },
     }
 

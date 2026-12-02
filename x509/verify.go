@@ -65,25 +65,25 @@ type CertificateInvalidError struct {
 func (e CertificateInvalidError) Error() string {
     switch e.Reason {
     case NotAuthorizedToSign:
-        return "x509: certificate is not authorized to sign other certificates"
+        return "go-cryptobin/x509: certificate is not authorized to sign other certificates"
     case Expired:
-        return "x509: certificate has expired or is not yet valid: " + e.Detail
+        return "go-cryptobin/x509: certificate has expired or is not yet valid: " + e.Detail
     case CANotAuthorizedForThisName:
-        return "x509: a root or intermediate certificate is not authorized to sign for this name: " + e.Detail
+        return "go-cryptobin/x509: a root or intermediate certificate is not authorized to sign for this name: " + e.Detail
     case CANotAuthorizedForExtKeyUsage:
-        return "x509: a root or intermediate certificate is not authorized for an extended key usage: " + e.Detail
+        return "go-cryptobin/x509: a root or intermediate certificate is not authorized for an extended key usage: " + e.Detail
     case TooManyIntermediates:
-        return "x509: too many intermediates for path length constraint"
+        return "go-cryptobin/x509: too many intermediates for path length constraint"
     case IncompatibleUsage:
-        return "x509: certificate specifies an incompatible key usage"
+        return "go-cryptobin/x509: certificate specifies an incompatible key usage"
     case NameMismatch:
-        return "x509: issuer name does not match subject from issuing certificate"
+        return "go-cryptobin/x509: issuer name does not match subject from issuing certificate"
     case NameConstraintsWithoutSANs:
-        return "x509: issuer has name constraints but leaf doesn't have a SAN extension"
+        return "go-cryptobin/x509: issuer has name constraints but leaf doesn't have a SAN extension"
     case UnconstrainedName:
-        return "x509: issuer has name constraints but leaf contains unknown or unconstrained name: " + e.Detail
+        return "go-cryptobin/x509: issuer has name constraints but leaf contains unknown or unconstrained name: " + e.Detail
     }
-    return "x509: unknown error"
+    return "go-cryptobin/x509: unknown error"
 }
 
 // HostnameError results when the set of authorized names doesn't match the
@@ -97,14 +97,14 @@ func (h HostnameError) Error() string {
     c := h.Certificate
 
     if !c.hasSANExtension() && matchHostnames(c.Subject.CommonName, h.Host) {
-        return "x509: certificate relies on legacy Common Name field, use SANs instead"
+        return "go-cryptobin/x509: certificate relies on legacy Common Name field, use SANs instead"
     }
 
     var valid string
     if ip := net.ParseIP(h.Host); ip != nil {
         // Trying to validate an IP
         if len(c.IPAddresses) == 0 {
-            return "x509: cannot validate certificate for " + h.Host + " because it doesn't contain any IP SANs"
+            return "go-cryptobin/x509: cannot validate certificate for " + h.Host + " because it doesn't contain any IP SANs"
         }
         for _, san := range c.IPAddresses {
             if len(valid) > 0 {
@@ -117,9 +117,9 @@ func (h HostnameError) Error() string {
     }
 
     if len(valid) == 0 {
-        return "x509: certificate is not valid for any names, but wanted to match " + h.Host
+        return "go-cryptobin/x509: certificate is not valid for any names, but wanted to match " + h.Host
     }
-    return "x509: certificate is valid for " + valid + ", not " + h.Host
+    return "go-cryptobin/x509: certificate is valid for " + valid + ", not " + h.Host
 }
 
 // UnknownAuthorityError results when the certificate issuer is unknown
@@ -134,7 +134,7 @@ type UnknownAuthorityError struct {
 }
 
 func (e UnknownAuthorityError) Error() string {
-    s := "x509: certificate signed by unknown authority"
+    s := "go-cryptobin/x509: certificate signed by unknown authority"
     if e.hintErr != nil {
         certName := e.hintCert.Subject.CommonName
         if len(certName) == 0 {
@@ -155,7 +155,7 @@ type SystemRootsError struct {
 }
 
 func (se SystemRootsError) Error() string {
-    msg := "x509: failed to load system roots and no roots provided"
+    msg := "go-cryptobin/x509: failed to load system roots and no roots provided"
     if se.Err != nil {
         return msg + "; " + se.Err.Error()
     }
@@ -166,7 +166,7 @@ func (se SystemRootsError) Unwrap() error { return se.Err }
 
 // errNotParsed is returned when a certificate without ASN.1 contents is
 // verified. Platform-specific verification needs the ASN.1 contents.
-var errNotParsed = errors.New("x509: missing ASN.1 contents; use ParseCertificate")
+var errNotParsed = errors.New("go-cryptobin/x509: missing ASN.1 contents; use ParseCertificate")
 
 // VerifyOptions contains parameters for Certificate.Verify.
 type VerifyOptions struct {
@@ -393,7 +393,7 @@ func matchEmailConstraint(mailbox rfc2821Mailbox, constraint string) (bool, erro
     if strings.Contains(constraint, "@") {
         constraintMailbox, ok := parseRFC2821Mailbox(constraint)
         if !ok {
-            return false, fmt.Errorf("x509: internal error: cannot parse constraint %q", constraint)
+            return false, fmt.Errorf("go-cryptobin/x509: internal error: cannot parse constraint %q", constraint)
         }
         return mailbox.local == constraintMailbox.local && strings.EqualFold(mailbox.domain, constraintMailbox.domain), nil
     }
@@ -456,7 +456,7 @@ func matchDomainConstraint(domain, constraint string) (bool, error) {
 
     domainLabels, ok := domainToReverseLabels(domain)
     if !ok {
-        return false, fmt.Errorf("x509: internal error: cannot parse domain %q", domain)
+        return false, fmt.Errorf("go-cryptobin/x509: internal error: cannot parse domain %q", domain)
     }
 
     // RFC 5280 says that a leading period in a domain name means that at
@@ -472,7 +472,7 @@ func matchDomainConstraint(domain, constraint string) (bool, error) {
 
     constraintLabels, ok := domainToReverseLabels(constraint)
     if !ok {
-        return false, fmt.Errorf("x509: internal error: cannot parse domain %q", constraint)
+        return false, fmt.Errorf("go-cryptobin/x509: internal error: cannot parse domain %q", constraint)
     }
 
     if len(domainLabels) < len(constraintLabels) ||
@@ -589,7 +589,7 @@ func (c *Certificate) isValid(certType int, currentChain []*Certificate, opts *V
 
     if certType == intermediateCertificate || certType == rootCertificate {
         if len(currentChain) == 0 {
-            return errors.New("x509: internal error: empty chain when appending CA cert")
+            return errors.New("go-cryptobin/x509: internal error: empty chain when appending CA cert")
         }
     }
 
@@ -608,7 +608,7 @@ func (c *Certificate) isValid(certType int, currentChain []*Certificate, opts *V
                     name := string(data)
                     mailbox, ok := parseRFC2821Mailbox(name)
                     if !ok {
-                        return fmt.Errorf("x509: cannot parse rfc822Name %q", mailbox)
+                        return fmt.Errorf("go-cryptobin/x509: cannot parse rfc822Name %q", mailbox)
                     }
 
                     if err := c.checkNameConstraints(&comparisonCount, maxConstraintComparisons, "email address", name, mailbox,
@@ -621,7 +621,7 @@ func (c *Certificate) isValid(certType int, currentChain []*Certificate, opts *V
                 case nameTypeDNS:
                     name := string(data)
                     if _, ok := domainToReverseLabels(name); !ok {
-                        return fmt.Errorf("x509: cannot parse dnsName %q", name)
+                        return fmt.Errorf("go-cryptobin/x509: cannot parse dnsName %q", name)
                     }
 
                     if err := c.checkNameConstraints(&comparisonCount, maxConstraintComparisons, "DNS name", name, name,
@@ -635,7 +635,7 @@ func (c *Certificate) isValid(certType int, currentChain []*Certificate, opts *V
                     name := string(data)
                     uri, err := url.Parse(name)
                     if err != nil {
-                        return fmt.Errorf("x509: internal error: URI SAN %q failed to parse", name)
+                        return fmt.Errorf("go-cryptobin/x509: internal error: URI SAN %q failed to parse", name)
                     }
 
                     if err := c.checkNameConstraints(&comparisonCount, maxConstraintComparisons, "URI", name, uri,
@@ -648,7 +648,7 @@ func (c *Certificate) isValid(certType int, currentChain []*Certificate, opts *V
                 case nameTypeIP:
                     ip := net.IP(data)
                     if l := len(ip); l != net.IPv4len && l != net.IPv6len {
-                        return fmt.Errorf("x509: internal error: IP SAN %x failed to parse", data)
+                        return fmt.Errorf("go-cryptobin/x509: internal error: IP SAN %x failed to parse", data)
                     }
 
                     if err := c.checkNameConstraints(&comparisonCount, maxConstraintComparisons, "IP address", ip.String(), ip,
@@ -751,7 +751,7 @@ func (c *Certificate) Verify(opts VerifyOptions) (chains [][]*Certificate, err e
     for i := 0; i < opts.Intermediates.len(); i++ {
         c, _, err := opts.Intermediates.cert(i)
         if err != nil {
-            return nil, fmt.Errorf("crypto/x509: error fetching intermediate: %w", err)
+            return nil, fmt.Errorf("go-cryptobin/x509: error fetching intermediate: %w", err)
         }
 
         if len(c.Raw) == 0 {
@@ -906,7 +906,7 @@ func (c *Certificate) buildChains(currentChain []*Certificate, sigChecks *int, o
         }
         *sigChecks++
         if *sigChecks > maxChainSignatureChecks {
-            err = errors.New("x509: signature check attempts limit reached while verifying certificate chain")
+            err = errors.New("go-cryptobin/x509: signature check attempts limit reached while verifying certificate chain")
             return
         }
 

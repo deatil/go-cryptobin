@@ -176,17 +176,17 @@ func Test_MarshalCSRResponse(t *testing.T) {
     }
 
     _, err = x509.MarshalCSRResponse(nil, nil, nil)
-    if err == nil || err.Error() != "x509: no sign certificate" {
+    if err == nil || err.Error() != "go-cryptobin/x509: no sign certificate" {
         t.Errorf("Unexpected error: %v", err)
     }
 
     _, err = x509.MarshalCSRResponse([]*x509.Certificate{pairs[0].Certificate, pairs[2].Certificate}, encPrivKey, nil)
-    if err == nil || err.Error() != "x509: missing encrypt certificate" {
+    if err == nil || err.Error() != "go-cryptobin/x509: missing encrypt certificate" {
         t.Errorf("Unexpected error: %v", err)
     }
 
     _, err = x509.MarshalCSRResponse([]*x509.Certificate{pairs[0].Certificate, pairs[2].Certificate}, encPrivKey, []*x509.Certificate{pairs[2].Certificate})
-    if err == nil || err.Error() != "x509: encrypt key pair mismatch" {
+    if err == nil || err.Error() != "go-cryptobin/x509: encrypt key pair mismatch" {
         t.Errorf("Unexpected error: %v", err)
     }
 }

@@ -45,7 +45,7 @@ func ParseCSRResponse(signPrivateKey *sm2.PrivateKey, der []byte) (CSRResponse, 
     var resp tbsCSRResponse
     rest, err := asn1.Unmarshal(der, &resp)
     if err != nil || len(rest) > 0 {
-        return result, errors.New("x509: invalid CSRResponse asn1 data")
+        return result, errors.New("go-cryptobin/x509: invalid CSRResponse asn1 data")
     }
 
     signCerts := make([]*Certificate, len(resp.SignCerts))
@@ -60,7 +60,7 @@ func ParseCSRResponse(signPrivateKey *sm2.PrivateKey, der []byte) (CSRResponse, 
 
     // check sign public key against the private key
     if !signPrivateKey.PublicKey.Equal(signCerts[0].PublicKey) {
-        return result, errors.New("x509: sign cert public key mismatch")
+        return result, errors.New("go-cryptobin/x509: sign cert public key mismatch")
     }
 
     var encPrivateKey *sm2.PrivateKey
@@ -81,11 +81,11 @@ func ParseCSRResponse(signPrivateKey *sm2.PrivateKey, der []byte) (CSRResponse, 
 
     // check the public key of the encrypt certificate
     if encPrivateKey != nil && len(encryptCerts) == 0 {
-        return result, errors.New("x509: missing encrypt certificate")
+        return result, errors.New("go-cryptobin/x509: missing encrypt certificate")
     }
 
     if encPrivateKey != nil && !encPrivateKey.PublicKey.Equal(encryptCerts[0].PublicKey) {
-        return result, errors.New("x509: encrypt key pair mismatch")
+        return result, errors.New("go-cryptobin/x509: encrypt key pair mismatch")
     }
 
     result.SignCerts = signCerts
@@ -102,21 +102,21 @@ func MarshalCSRResponse(
     opts              ...EnvelopedOpts,
 ) ([]byte, error) {
     if len(signCerts) == 0 {
-        return nil, errors.New("x509: no sign certificate")
+        return nil, errors.New("go-cryptobin/x509: no sign certificate")
     }
 
     signPubKey, ok := signCerts[0].PublicKey.(*sm2.PublicKey)
     if !ok {
-        return nil, errors.New("x509: invalid sign public key")
+        return nil, errors.New("go-cryptobin/x509: invalid sign public key")
     }
 
     // check the public key of the encrypt certificate
     if encryptPrivateKey != nil && len(encryptCerts) == 0 {
-        return nil, errors.New("x509: missing encrypt certificate")
+        return nil, errors.New("go-cryptobin/x509: missing encrypt certificate")
     }
 
     if encryptPrivateKey != nil && !encryptPrivateKey.PublicKey.Equal(encryptCerts[0].PublicKey) {
-        return nil, errors.New("x509: encrypt key pair mismatch")
+        return nil, errors.New("go-cryptobin/x509: encrypt key pair mismatch")
     }
 
     resp := tbsCSRResponse{}

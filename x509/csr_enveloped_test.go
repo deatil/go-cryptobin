@@ -80,7 +80,7 @@ func Test_ParseEnvelopedPrivateKey(t *testing.T) {
     sm2Key.X, sm2Key.Y = sm2Key.ScalarBaseMult(key)
 
     invalidASN1, _ := hex.DecodeString("3081ea06082a811ccf550168013079022003858a7ca681c2e7034804d2bcece2d1c200e128ca973f3ad12541b59ec639cd022100bcf5834c775d5d43615abc27d3aeee399985d30942c65cdbe95afc87d96b12860420f84efafe256413fb28af65a57d815cb9a2fc64f754ab29adc1a78e81c433cfe90410fd485762e9c5714a6ee008e76675a14c0441049355f3009f1db15d6a6f751531f3c4741a36a43d1146fc1b0f660314e5fc3b825ed2fda18cb2f624ac6afb370b3755bb267b5747dd8f15836c830b52d4a74d2c04206fd2ef53be43aaa7f0440e96aafd846096f993e254e2a79a9a5b583204487183")
-    if _, err := x509.ParseSM2EnvelopedPrivateKey(sm2Key, invalidASN1); err.Error() != "x509: invalid asn1 format enveloped key" {
+    if _, err := x509.ParseSM2EnvelopedPrivateKey(sm2Key, invalidASN1); err.Error() != "go-cryptobin/x509: invalid asn1 format enveloped key" {
         t.Errorf("expected asn1 error, got %s", err)
     }
 
@@ -90,7 +90,7 @@ func Test_ParseEnvelopedPrivateKey(t *testing.T) {
     }
 
     decryptErr, _ := hex.DecodeString("308183300c06082a811ccf550168010500300c06082a811ccf55016801050003420004cb51edb59a99b3b6bc894f203465bf04045eb8a85f5a14ba7c894aadbba7f7b5093e568351675d4ffd6d90be77ae182656eb98a80289358cd4ad4d65fafec5dc03210074bd8d993eeeb0220a664087b80478c43ddf322dd75e16db1642f5938ca34a0c")
-    if _, err := x509.ParseSM2EnvelopedPrivateKey(sm2Key, decryptErr); err.Error() != "x509: invalid asn1 format enveloped key" {
+    if _, err := x509.ParseSM2EnvelopedPrivateKey(sm2Key, decryptErr); err.Error() != "go-cryptobin/x509: invalid asn1 format enveloped key" {
         t.Errorf("expected decrypt error, got %s", err)
     }
 }

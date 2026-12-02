@@ -17,6 +17,7 @@ import (
     "crypto/ed25519"
     "crypto/elliptic"
     "crypto/mldsa"
+	"crypto/mlkem"
     "crypto/rsa"
     "crypto/x509"
     "crypto/x509/pkix"
@@ -98,13 +99,6 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
         case ed25519.PublicKey:
             publicKeyBytes = pub
             publicKeyAlgorithm.Algorithm = oidPublicKeyEd25519
-        case *mldsa.PublicKey:
-            oid, ok := oidFromMLDSAParameters(pub.Parameters())
-            if !ok {
-                return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: unsupported ML-DSA parameters")
-            }
-            publicKeyBytes = pub.Bytes()
-            publicKeyAlgorithm.Algorithm = oid
         case *ecdh.PublicKey:
             publicKeyBytes = pub.Bytes()
             if pub.Curve() == ecdh.X25519() {
@@ -121,7 +115,20 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
                     return
                 }
                 publicKeyAlgorithm.Parameters.FullBytes = paramBytes
-            }    
+            }
+        case *mldsa.PublicKey:
+            oid, ok := oidFromMLDSAParameters(pub.Parameters())
+            if !ok {
+                return nil, pkix.AlgorithmIdentifier{}, errors.New("x509: unsupported ML-DSA parameters")
+            }
+            publicKeyBytes = pub.Bytes()
+            publicKeyAlgorithm.Algorithm = oid
+        case *mlkem.EncapsulationKey768:
+            publicKeyBytes = pub.Bytes()
+            publicKeyAlgorithm.Algorithm = oidPublicKeyMLKEM768
+        case *mlkem.EncapsulationKey1024:
+            publicKeyBytes = pub.Bytes()
+            publicKeyAlgorithm.Algorithm = oidPublicKeyMLKEM1024
         case *sm2.PublicKey:
             publicKeyBytes = elliptic.Marshal(pub.Curve, pub.X, pub.Y)
             oid, ok := oidFromNamedCurve(pub.Curve)
@@ -175,7 +182,7 @@ func marshalPublicKey(pub any) (publicKeyBytes []byte, publicKeyAlgorithm pkix.A
 
 func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error) {
     oid := keyData.Algorithm.Algorithm
-    asn1Data := keyData.PublicKey.RightAlign()
+    data := keyData.PublicKey.RightAlign()
     params := keyData.Algorithm.Parameters
 
     switch algo {
@@ -187,7 +194,7 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
             }
 
             p := new(rsaPublicKey)
-            rest, err := asn1.Unmarshal(asn1Data, p)
+            rest, err := asn1.Unmarshal(data, p)
             if err != nil {
                 return nil, err
             }
@@ -209,7 +216,7 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
             return pub, nil
         case DSA:
             var p *big.Int
-            rest, err := asn1.Unmarshal(asn1Data, &p)
+            rest, err := asn1.Unmarshal(data, &p)
             if err != nil {
                 return nil, err
             }
@@ -257,7 +264,7 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 return nil, errors.New("x509: unsupported elliptic curve")
             }
 
-            x, y := elliptic.Unmarshal(namedCurve, asn1Data)
+            x, y := elliptic.Unmarshal(namedCurve, data)
             if x == nil {
                 return nil, errors.New("x509: failed to unmarshal elliptic curve point")
             }
@@ -285,10 +292,10 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
             if len(params.FullBytes) != 0 {
                 return nil, errors.New("x509: Ed25519 key encoded with illegal parameters")
             }
-            if len(asn1Data) != ed25519.PublicKeySize {
+            if len(data) != ed25519.PublicKeySize {
                 return nil, errors.New("x509: wrong Ed25519 public key size")
             }
-            return ed25519.PublicKey(asn1Data), nil
+            return ed25519.PublicKey(data), nil
         case MLDSA:
             if len(params.FullBytes) != 0 {
                 return nil, errors.New("x509: ML-DSA key encoded with illegal parameters")
@@ -299,7 +306,7 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
                 return nil, errors.New("x509: unsupported ML-DSA parameters")
             }
 
-            return mldsa.NewPublicKey(params, asn1Data)
+            return mldsa.NewPublicKey(params, data)
         case GOST3410:
             keyBytes, err := asn1.Marshal(*keyData)
             if err != nil {
@@ -325,8 +332,70 @@ func parsePublicKey(algo PublicKeyAlgorithm, keyData *publicKeyInfo) (any, error
 
             return pub, nil
         default:
-            return nil, nil
+            switch {
+            case oid.Equal(oidPublicKeyX25519):
+                // RFC 8410, Section 3
+                // > For all of the OIDs, the parameters MUST be absent.
+                if len(params.FullBytes) != 0 {
+                    return nil, errors.New("x509: X25519 key encoded with illegal parameters")
+                }
+                return ecdh.X25519().NewPublicKey(data)
+            case oid.Equal(oidPublicKeyMLKEM768):
+                // RFC 9935, Section 3
+                // > The parameters field of the AlgorithmIdentifier for the ML-KEM
+                // > public key MUST be absent.
+                if len(params.FullBytes) != 0 {
+                    return nil, errors.New("x509: ML-KEM-768 key encoded with illegal parameters")
+                }
+                return mlkem.NewEncapsulationKey768(data)
+            case oid.Equal(oidPublicKeyMLKEM1024):
+                if len(params.FullBytes) != 0 {
+                    return nil, errors.New("x509: ML-KEM-1024 key encoded with illegal parameters")
+                }
+                return mlkem.NewEncapsulationKey1024(data)
+            }
+
+            return nil, errors.New("x509: unknown public key algorithm")
     }
+}
+
+type pkixPublicKey struct {
+	Algo      pkix.AlgorithmIdentifier
+	BitString asn1.BitString
+}
+
+func ParsePKIXPublicKey(derBytes []byte) (pub any, err error) {
+	var pki publicKeyInfo
+	if rest, err := asn1.Unmarshal(derBytes, &pki); err != nil {
+		return nil, err
+	} else if len(rest) != 0 {
+		return nil, errors.New("x509: trailing data after ASN.1 of public-key")
+	}
+
+    algo := getPublicKeyAlgorithmFromOID(pki.Algorithm.Algorithm)
+
+	return parsePublicKey(algo, &pki)
+}
+
+func MarshalPKIXPublicKey(pub any) ([]byte, error) {
+	var publicKeyBytes []byte
+	var publicKeyAlgorithm pkix.AlgorithmIdentifier
+	var err error
+
+	if publicKeyBytes, publicKeyAlgorithm, err = marshalPublicKey(pub); err != nil {
+		return nil, err
+	}
+
+	pkix := pkixPublicKey{
+		Algo: publicKeyAlgorithm,
+		BitString: asn1.BitString{
+			Bytes:     publicKeyBytes,
+			BitLength: 8 * len(publicKeyBytes),
+		},
+	}
+
+	ret, _ := asn1.Marshal(pkix)
+	return ret, nil
 }
 
 // These structures reflect the ASN.1 structure of X.509 certificates.:
@@ -781,6 +850,9 @@ var (
     oidPublicKeyMLDSA44 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17}
     oidPublicKeyMLDSA65 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 18}
     oidPublicKeyMLDSA87 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 19}
+
+    oidPublicKeyMLKEM768  = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 2}
+	oidPublicKeyMLKEM1024 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 4, 3}
 
     oidGOSTPublicKey        = asn1.ObjectIdentifier{1, 2, 643, 2, 2, 19}
     oidGost2012PublicKey256 = asn1.ObjectIdentifier{1, 2, 643, 7, 1, 1, 1, 1}
@@ -1757,9 +1829,9 @@ func parseCertificate(in *certificate) (*Certificate, error) {
 }
 
 // ParseCertificate parses a single certificate from the given ASN.1 DER data.
-func ParseCertificate(asn1Data []byte) (*Certificate, error) {
+func ParseCertificate(data []byte) (*Certificate, error) {
     var cert certificate
-    rest, err := asn1.Unmarshal(asn1Data, &cert)
+    rest, err := asn1.Unmarshal(data, &cert)
     if err != nil {
         return nil, err
     }
@@ -1773,13 +1845,13 @@ func ParseCertificate(asn1Data []byte) (*Certificate, error) {
 
 // ParseCertificates parses one or more certificates from the given ASN.1 DER
 // data. The certificates must be concatenated with no intermediate padding.
-func ParseCertificates(asn1Data []byte) ([]*Certificate, error) {
+func ParseCertificates(data []byte) ([]*Certificate, error) {
     var v []*certificate
 
-    for len(asn1Data) > 0 {
+    for len(data) > 0 {
         cert := new(certificate)
         var err error
-        asn1Data, err = asn1.Unmarshal(asn1Data, cert)
+        data, err = asn1.Unmarshal(data, cert)
         if err != nil {
             return nil, err
         }
@@ -2756,10 +2828,10 @@ func CreateCertificateRequest(rand io.Reader, template *CertificateRequest, priv
 
 // ParseCertificateRequest parses a single certificate request from the
 // given ASN.1 DER data.
-func ParseCertificateRequest(asn1Data []byte) (*CertificateRequest, error) {
+func ParseCertificateRequest(data []byte) (*CertificateRequest, error) {
     var csr certificateRequest
 
-    rest, err := asn1.Unmarshal(asn1Data, &csr)
+    rest, err := asn1.Unmarshal(data, &csr)
     if err != nil {
         return nil, err
     } else if len(rest) != 0 {

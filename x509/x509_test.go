@@ -8,12 +8,15 @@ import (
     "encoding/pem"
     "encoding/asn1"
     "encoding/base64"
+    "crypto"
     "crypto/rsa"
     "crypto/dsa"
     "crypto/ecdsa"
+    "crypto/ecdh"
     "crypto/ed25519"
     "crypto/elliptic"
 	"crypto/mldsa"
+    "crypto/mlkem"
     "crypto/rand"
     "crypto/x509"
     "crypto/x509/pkix"
@@ -21,6 +24,7 @@ import (
     "github.com/deatil/go-cryptobin/gm/sm2"
     "github.com/deatil/go-cryptobin/pubkey/gost"
     "github.com/deatil/go-cryptobin/pubkey/elgamal"
+    cryptobin_test "github.com/deatil/go-cryptobin/tool/test"
 )
 
 func decodePEM(pubPEM string) []byte {
@@ -2250,5 +2254,112 @@ func Test_Cert_MLDSA87(t *testing.T) {
     publicKeyPem := encodePEM(publicKey, "PUBLIC KEY")
     if len(publicKeyPem) == 0 {
         t.Error("fail make publicKey")
+    }
+}
+
+type TestingEqual interface {
+    Equal(x crypto.PublicKey) bool
+}
+
+func test_make_pubkey(t *testing.T, pub any) {
+    der, err := MarshalPKIXPublicKey(pub)
+    if err != nil {
+        t.Fatal(err)
+    }
+
+    newPub, err := ParsePKIXPublicKey(der)
+    if err != nil {
+        t.Fatal(err)
+    }
+
+    if eq, ok := newPub.(TestingEqual); ok {
+        cryptobin_test.Equal(t, true, eq.Equal(pub))
+    }
+
+    cryptobin_test.Equal(t, pub, newPub)
+}
+
+// > go test -v -run 'Test_Parse_Key' . -timeout=60m
+func Test_Parse_Key(t *testing.T) {
+    {
+        privateKey, err := rsa.GenerateKey(rand.Reader, 1024)
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := &privateKey.PublicKey
+        test_make_pubkey(t, publicKey)
+    }
+    {
+        privateKey, err := gost.GenerateKey(rand.Reader, gost.CurveDefault())
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := &privateKey.PublicKey
+        test_make_pubkey(t, publicKey)
+    }
+    {
+        privateKey, err := sm2.GenerateKey(rand.Reader)
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := &privateKey.PublicKey
+        test_make_pubkey(t, publicKey)
+    }
+    {
+        privateKey, err := ecdh.X25519().GenerateKey(rand.Reader)
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := privateKey.PublicKey()
+        test_make_pubkey(t, publicKey)
+    }
+    {
+        privateKey, err := mldsa.GenerateKey(mldsa.MLDSA65())
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := privateKey.PublicKey()
+        test_make_pubkey(t, publicKey)
+    }
+    {
+        privateKey, err := mlkem.GenerateKey768()
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := privateKey.EncapsulationKey()
+        test_make_pubkey(t, publicKey)
+    }
+    {
+        privateKey, err := mlkem.GenerateKey1024()
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := privateKey.EncapsulationKey()
+        test_make_pubkey(t, publicKey)
+    }
+    {
+        privateKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := &privateKey.PublicKey
+        test_make_pubkey(t, publicKey)
+    }
+    {
+        privateKey, err := elgamal.GenerateKey(rand.Reader, 256, 64)
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        publicKey := &privateKey.PublicKey
+        test_make_pubkey(t, publicKey)
     }
 }

@@ -12,7 +12,6 @@ type (
     HashFunc = func() hash.Hash
 )
 
-// 数据编码方式
 // marshal data type
 type EncodingType uint
 

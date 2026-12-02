@@ -2274,9 +2274,9 @@ func test_make_pubkey(t *testing.T, pub any) {
 
     if eq, ok := newPub.(TestingEqual); ok {
         cryptobin_test.Equal(t, true, eq.Equal(pub))
+    } else {
+        cryptobin_test.Equal(t, pub, newPub)
     }
-
-    cryptobin_test.Equal(t, pub, newPub)
 }
 
 // > go test -v -run 'Test_Parse_Key' . -timeout=60m

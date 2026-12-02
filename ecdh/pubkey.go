@@ -19,6 +19,7 @@ import (
 var (
     oidPublicKeyECDSA = asn1.ObjectIdentifier{1, 2, 840, 10045, 2, 1}
     oidPublicKeyX448  = asn1.ObjectIdentifier{1, 3, 101, 111}
+    oidPublicKeyX521  = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 44588, 2, 1}
     oidPublicKeyGmSM2 = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 301}
 )
 
@@ -59,6 +60,23 @@ func MarshalPublicKey(pub *PublicKey) ([]byte, error) {
 
             publicKeyBytes = pub.Bytes()
             publicKeyAlgorithm.Algorithm = oidPublicKeyX448
+
+            pkix := pkixPublicKey{
+                Algo: publicKeyAlgorithm,
+                BitString: asn1.BitString{
+                    Bytes:     publicKeyBytes,
+                    BitLength: 8 * len(publicKeyBytes),
+                },
+            }
+
+            ret, _ := asn1.Marshal(pkix)
+            return ret, nil
+        case X521():
+            var publicKeyBytes []byte
+            var publicKeyAlgorithm pkix.AlgorithmIdentifier
+
+            publicKeyBytes = pub.Bytes()
+            publicKeyAlgorithm.Algorithm = oidPublicKeyX521
 
             pkix := pkixPublicKey{
                 Algo: publicKeyAlgorithm,
@@ -114,10 +132,16 @@ func ParsePublicKey(derBytes []byte) (*PublicKey, error) {
     switch {
         case oid.Equal(oidPublicKeyX448):
             if len(params.FullBytes) != 0 {
-                return nil, errors.New("go-cryptobin/ecdh: X25519 key encoded with illegal parameters")
+                return nil, errors.New("go-cryptobin/ecdh: X448 key encoded with illegal parameters")
             }
 
             return X448().NewPublicKey(der)
+        case oid.Equal(oidPublicKeyX521):
+            if len(params.FullBytes) != 0 {
+                return nil, errors.New("go-cryptobin/ecdh: X521 key encoded with illegal parameters")
+            }
+
+            return X521().NewPublicKey(der)
         default:
             // check SM2 cert
             if oid.Equal(oidPublicKeyECDSA) {
@@ -176,6 +200,14 @@ func MarshalPrivateKey(key *PrivateKey) ([]byte, error) {
             if privKey.PrivateKey, err = asn1.Marshal(key.Bytes()); err != nil {
                 return nil, fmt.Errorf("go-cryptobin/ecdh: failed to marshal private key: %v", err)
             }
+        case X521():
+            privKey.Algo = pkix.AlgorithmIdentifier{
+                Algorithm: oidPublicKeyX521,
+            }
+            var err error
+            if privKey.PrivateKey, err = asn1.Marshal(key.Bytes()); err != nil {
+                return nil, fmt.Errorf("go-cryptobin/ecdh: failed to marshal private key: %v", err)
+            }
         case GmSM2():
             c := sm2.P256()
 
@@ -228,6 +260,17 @@ func ParsePrivateKey(der []byte) (*PrivateKey, error) {
             }
 
             return X448().NewPrivateKey(curvePrivateKey)
+        case privKey.Algo.Algorithm.Equal(oidPublicKeyX521):
+            if l := len(privKey.Algo.Parameters.FullBytes); l != 0 {
+                return nil, errors.New("go-cryptobin/ecdh: invalid X448 private key parameters")
+            }
+
+            var curvePrivateKey []byte
+            if _, err := asn1.Unmarshal(privKey.PrivateKey, &curvePrivateKey); err != nil {
+                return nil, fmt.Errorf("go-cryptobin/ecdh: invalid X521 private key: %v", err)
+            }
+
+            return X521().NewPrivateKey(curvePrivateKey)
         default:
             // check SM2 cert
             if privKey.Algo.Algorithm.Equal(oidPublicKeyECDSA) {

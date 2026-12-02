@@ -14,8 +14,7 @@ MDQCAQAwCwYJYIZIAWUDBAMSBCKAIBbRB15gndF8gEtIQokaAYvOTNfW9a5U3mth
 qjNJjkVN
 -----END PRIVATE KEY-----
     `
-    testPubkey = `
------BEGIN PUBLIC KEY-----
+    testPubkey = `-----BEGIN PUBLIC KEY-----
 MIIHsjALBglghkgBZQMEAxIDggehAKwspNFm+PcvJLc8ZtLLVt+g11TsdFEAtN15
 TgJVlqfBqTWwpsORLb3AONlXRgokIItLJqjSTlCTtFdFPXuSrenf4QiJh/Rg4gfn
 N2wrSHzbMS2+uDva85RE9ghUAIvLv1QnD5nC5Nm3YH8ppQXnYSZIfiqW8AoWt0r5
@@ -223,14 +222,10 @@ func Test_MakePublicKey(t *testing.T) {
     ed := New().FromPrivateKey([]byte(testPrikey))
     newPubkey := ed.MakePublicKey().
         CreatePublicKey().
-        GetPublicKey()
-
-    checkPubkey := New().
-        FromPublicKey([]byte(testPubkey)).
-        GetPublicKey()
+        ToKeyString()
 
     assertNoError(ed.Error(), "MakePublicKey")
-    assertEqual(true, checkPubkey.Equal(newPubkey), "MakePublicKey")
+    assertEqual(newPubkey, testPubkey, "MakePublicKey")
 }
 
 func Test_CheckKeyString(t *testing.T) {

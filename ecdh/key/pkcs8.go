@@ -23,6 +23,7 @@ var (
     oidPublicKeyEd448     = asn1.ObjectIdentifier{1, 3, 101, 113}
     oidPublicKeyEd25519ph = asn1.ObjectIdentifier{1, 3, 101, 114}
     oidPublicKeyEd448ph   = asn1.ObjectIdentifier{1, 3, 101, 115}
+    oidPublicKeyED521     = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 44588, 2, 1}
 
     // ECMQV
     oidPublicKeyECMQV = asn1.ObjectIdentifier{1, 3, 132, 1, 13}
@@ -32,6 +33,7 @@ var (
     oidNamedCurveP521   = asn1.ObjectIdentifier{1, 3, 132, 0, 35}
     oidNamedCurveX25519 = asn1.ObjectIdentifier{1, 3, 101, 110}
     oidNamedCurveX448   = asn1.ObjectIdentifier{1, 3, 101, 111}
+    oidNamedCurveX521   = asn1.ObjectIdentifier{1, 3, 6, 1, 4, 1, 44588, 2, 1}
     oidNamedCurveGmSM2  = asn1.ObjectIdentifier{1, 2, 156, 10197, 1, 301}
 )
 
@@ -41,6 +43,7 @@ func init() {
     AddNamedCurve(ecdh.P521(), oidNamedCurveP521)
     AddNamedCurve(ecdh.X25519(), oidNamedCurveX25519)
     AddNamedCurve(ecdh.X448(), oidNamedCurveX448)
+    AddNamedCurve(ecdh.X521(), oidNamedCurveX521)
     AddNamedCurve(ecdh.GmSM2(), oidNamedCurveGmSM2)
 }
 

@@ -53,16 +53,16 @@ func testX448Failure(t *testing.T, private, public []byte) {
 }
 
 func TestAllECDH(t *testing.T) {
-    testX448ECDH(t, ecdh.P256())
-    testX448ECDH(t, ecdh.P384())
-    testX448ECDH(t, ecdh.P521())
-    testX448ECDH(t, ecdh.X25519())
-    testX448ECDH(t, ecdh.X448())
-
-    testX448ECDH(t, ecdh.GmSM2())
+    testECDH(t, ecdh.P256())
+    testECDH(t, ecdh.P384())
+    testECDH(t, ecdh.P521())
+    testECDH(t, ecdh.X25519())
+    testECDH(t, ecdh.X448())
+    testECDH(t, ecdh.X521())
+    testECDH(t, ecdh.GmSM2())
 }
 
-func testX448ECDH(t *testing.T, curue ecdh.Curve) {
+func testECDH(t *testing.T, curue ecdh.Curve) {
     t.Run(fmt.Sprintf("%s", curue), func(t *testing.T) {
         priv1, err := curue.GenerateKey(rand.Reader)
         if err != nil {
@@ -105,7 +105,7 @@ func testX448ECDH(t *testing.T, curue ecdh.Curve) {
         // =======
 
         if !bytes.Equal(secret1, secret2) {
-            t.Error("two ECDH computations came out different")
+            t.Errorf("two ECDH computations came out different: \ngot: %x, \nwant: %x \n", secret1, secret2)
         }
 
     })
@@ -119,7 +119,7 @@ func Test_NistStringEqual(t *testing.T) {
     assertEqual(fmt.Sprintf("%s", ecdh.P521()), "P-521", "NistEqual")
     assertEqual(fmt.Sprintf("%s", ecdh.X25519()), "X25519", "NistEqual")
     assertEqual(fmt.Sprintf("%s", ecdh.X448()), "X448", "NistEqual")
-
+    assertEqual(fmt.Sprintf("%s", ecdh.X521()), "X521", "NistEqual")
     assertEqual(fmt.Sprintf("%s", ecdh.GmSM2()), "GmSM2", "NistEqual")
 }
 
@@ -129,7 +129,7 @@ func Test_AllKeyBytes(t *testing.T) {
     testKeyBytes(t, ecdh.P521())
     testKeyBytes(t, ecdh.X25519())
     testKeyBytes(t, ecdh.X448())
-
+    testKeyBytes(t, ecdh.X521())
     testKeyBytes(t, ecdh.GmSM2())
 }
 

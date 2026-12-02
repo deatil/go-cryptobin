@@ -53,7 +53,6 @@ func (c *x448Curve) PrivateKeyToPublicKey(key *PrivateKey) *PublicKey {
     }
 
     x := x448.NewKeyFromSeed(key.Bytes()).Public()
-
     xx := x.(x448.PublicKey)
 
     k := &PublicKey{

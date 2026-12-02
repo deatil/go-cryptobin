@@ -89,7 +89,6 @@ func (c *gmsm2Curve) NewPublicKey(key []byte) (*PublicKey, error) {
 func (c *gmsm2Curve) ECDH(local *PrivateKey, remote *PublicKey) ([]byte, error) {
     curve := sm2.P256()
 
-    // 公钥
     xx, yy := elliptic.Unmarshal(curve, remote.Bytes())
     if xx == nil {
         return nil, errors.New("go-cryptobin/ecdh: failed to unmarshal elliptic curve point")

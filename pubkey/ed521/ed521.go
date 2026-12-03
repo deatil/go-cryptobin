@@ -178,11 +178,10 @@ func newKeyFromSeed(seed []byte) (*PrivateKey, error) {
 
     curve := ed521.ED521()
 
-    h := make([]byte, 132)
-    sha3.ShakeSum256(h, seed)
-
     k := new(big.Int).SetBytes(seed)
 
+    h := make([]byte, 132)
+    sha3.ShakeSum256(h, seed)
     scalar := ed521.GetPrivateScalar(h[:66])
 
     priv := new(PrivateKey)
@@ -297,8 +296,8 @@ func sign(privateKey *PrivateKey, message []byte, domPre, context string) ([]byt
 
     h := make([]byte, 132)
     sha3.ShakeSum256(h, seed)
-
     scalar := ed521.GetPrivateScalar(h[:66])
+
     s := new(big.Int).SetBytes(scalar)
     s.Mod(s, n)
 

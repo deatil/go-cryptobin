@@ -29,7 +29,7 @@ import (
     "github.com/deatil/go-cryptobin/cipher/gost"
     "github.com/deatil/go-cryptobin/cipher/kuznyechik"
     "github.com/deatil/go-cryptobin/cipher/serpent"
-    "github.com/deatil/go-cryptobin/cipher/saferplus"
+    "github.com/deatil/go-cryptobin/cipher/saferpls"
     "github.com/deatil/go-cryptobin/cipher/hight"
     "github.com/deatil/go-cryptobin/cipher/lea"
     "github.com/deatil/go-cryptobin/cipher/kasumi"
@@ -1133,7 +1133,7 @@ type EncryptSaferplus struct {}
 
 // 加密 / Encrypt
 func (this EncryptSaferplus) Encrypt(data []byte, opt IOption) ([]byte, error) {
-    block, err := saferplus.NewCipher(opt.Key())
+    block, err := saferpls.NewCipher(opt.Key())
     if err != nil {
         return nil, err
     }
@@ -1143,7 +1143,7 @@ func (this EncryptSaferplus) Encrypt(data []byte, opt IOption) ([]byte, error) {
 
 // 解密 / Decrypt
 func (this EncryptSaferplus) Decrypt(data []byte, opt IOption) ([]byte, error) {
-    block, err := saferplus.NewCipher(opt.Key())
+    block, err := saferpls.NewCipher(opt.Key())
     if err != nil {
         return nil, err
     }

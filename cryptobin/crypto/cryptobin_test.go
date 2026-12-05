@@ -880,8 +880,8 @@ func Test_SaferplusPKCS7Padding(t *testing.T) {
 
     data := "test-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-passtest-pass"
     cypt := FromString(data).
-        SetKey("dfertf12dfertf12").
-        SetIv("dfertf12").
+        SetKey("dfertf12dfertf12dfertf12dfertf12").
+        SetIv("dfertf12dfertf12").
         Saferplus().
         CBC().
         PKCS7Padding().
@@ -891,8 +891,8 @@ func Test_SaferplusPKCS7Padding(t *testing.T) {
     assertNoError(cypt.Error(), "SaferplusPKCS7Padding-Encode")
 
     cyptde := FromBase64String(cyptStr).
-        SetKey("dfertf12dfertf12").
-        SetIv("dfertf12").
+        SetKey("dfertf12dfertf12dfertf12dfertf12").
+        SetIv("dfertf12dfertf12").
         Saferplus().
         CBC().
         PKCS7Padding().

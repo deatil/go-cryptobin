@@ -16,8 +16,8 @@ func (k KeySizeError) Error() string {
 }
 
 type saferplsCipher struct {
-    l_key   [33 * 16]byte
-    k_bytes uint32
+    lKey   [33 * 16]byte
+    kBytes uint32
 }
 
 // NewCipher creates and returns a new cipher.Block.
@@ -88,25 +88,25 @@ func (this *saferplsCipher) encrypt(dst []uint32, src []uint32) {
     bs := get_block(src)
     blk := uint32sToBytes(bs)
 
-    l_key := this.l_key[:]
-    k_bytes := this.k_bytes
+    lKey := this.lKey[:]
+    kBytes := this.kBytes
     
-    do_fr(blk, l_key[0:]);   do_fr(blk, l_key[32:]) 
-    do_fr(blk, l_key[64:]);  do_fr(blk, l_key[96:]) 
-    do_fr(blk, l_key[128:]); do_fr(blk, l_key[160:]) 
-    do_fr(blk, l_key[192:]); do_fr(blk, l_key[224:]) 
+    do_fr(blk, lKey[0:]);   do_fr(blk, lKey[32:]) 
+    do_fr(blk, lKey[64:]);  do_fr(blk, lKey[96:]) 
+    do_fr(blk, lKey[128:]); do_fr(blk, lKey[160:]) 
+    do_fr(blk, lKey[192:]); do_fr(blk, lKey[224:]) 
     
-    if k_bytes > 16 { 
-        do_fr(blk, l_key[256:]); do_fr(blk, l_key[288:]) 
-        do_fr(blk, l_key[320:]); do_fr(blk, l_key[352:]) 
+    if kBytes > 16 { 
+        do_fr(blk, lKey[256:]); do_fr(blk, lKey[288:]) 
+        do_fr(blk, lKey[320:]); do_fr(blk, lKey[352:]) 
     } 
     
-    if k_bytes > 24 { 
-        do_fr(blk, l_key[384:]); do_fr(blk, l_key[416:]) 
-        do_fr(blk, l_key[448:]); do_fr(blk, l_key[480:]) 
+    if kBytes > 24 { 
+        do_fr(blk, lKey[384:]); do_fr(blk, lKey[416:]) 
+        do_fr(blk, lKey[448:]); do_fr(blk, lKey[480:]) 
     } 
     
-    kp := l_key[16 * k_bytes:]
+    kp := lKey[16 * kBytes:]
     
     blk[ 0] ^= kp[ 0]; blk[ 1] += kp[ 1] 
     blk[ 2] += kp[ 2]; blk[ 3] ^= kp[ 3] 
@@ -127,10 +127,10 @@ func (this *saferplsCipher) decrypt(dst []uint32, src []uint32) {
     bs := get_block(src)
     blk := uint32sToBytes(bs)
 
-    l_key := this.l_key[:]
-    k_bytes := this.k_bytes
+    lKey := this.lKey[:]
+    kBytes := this.kBytes
     
-    kp := l_key[16 * k_bytes:]
+    kp := lKey[16 * kBytes:]
     
     blk[ 0] ^= kp[ 0]; blk[ 1] -= kp[ 1] 
     blk[ 2] -= kp[ 2]; blk[ 3] ^= kp[ 3] 
@@ -141,20 +141,20 @@ func (this *saferplsCipher) decrypt(dst []uint32, src []uint32) {
     blk[12] ^= kp[12]; blk[13] -= kp[13] 
     blk[14] -= kp[14]; blk[15] ^= kp[15] 
     
-    if k_bytes > 24 { 
-        do_ir(blk, l_key[480:]); do_ir(blk, l_key[448:]) 
-        do_ir(blk, l_key[416:]); do_ir(blk, l_key[384:]) 
+    if kBytes > 24 { 
+        do_ir(blk, lKey[480:]); do_ir(blk, lKey[448:]) 
+        do_ir(blk, lKey[416:]); do_ir(blk, lKey[384:]) 
     } 
     
-    if k_bytes > 16 { 
-        do_ir(blk, l_key[352:]); do_ir(blk, l_key[320:]) 
-        do_ir(blk, l_key[288:]); do_ir(blk, l_key[256:]) 
+    if kBytes > 16 { 
+        do_ir(blk, lKey[352:]); do_ir(blk, lKey[320:]) 
+        do_ir(blk, lKey[288:]); do_ir(blk, lKey[256:]) 
     } 
     
-    do_ir(blk, l_key[224:]); do_ir(blk, l_key[192:]) 
-    do_ir(blk, l_key[160:]); do_ir(blk, l_key[128:]) 
-    do_ir(blk, l_key[96:]);  do_ir(blk, l_key[64:]) 
-    do_ir(blk, l_key[32:]);  do_ir(blk, l_key) 
+    do_ir(blk, lKey[224:]); do_ir(blk, lKey[192:]) 
+    do_ir(blk, lKey[160:]); do_ir(blk, lKey[128:]) 
+    do_ir(blk, lKey[96:]);  do_ir(blk, lKey[64:]) 
+    do_ir(blk, lKey[32:]);  do_ir(blk, lKey) 
     
     out := bytesToUint32s(blk)
     out2 := put_block(out)
@@ -174,16 +174,16 @@ func (this *saferplsCipher) expandKey(key []byte) {
     xx := uint32sToBytes(x)
     copy(lk[0:], xx)
 
-    k_bytes := uint32(keylen) / 8
-    lk[k_bytes] = 0
+    kBytes := uint32(keylen) / 8
+    lk[kBytes] = 0
  
-    for i = 0; i < k_bytes; i++ { 
-        lk[k_bytes] ^= lk[i]
-        this.l_key[i] = lk[i]
+    for i = 0; i < kBytes; i++ { 
+        lk[kBytes] ^= lk[i]
+        this.lKey[i] = lk[i]
     } 
  
-    for i = 0; i < k_bytes; i++ { 
-        for j = 0; j <= k_bytes; j++ { 
+    for i = 0; i < kBytes; i++ { 
+        for j = 0; j <= kBytes; j++ { 
             by = lk[j]
             lk[j] = by << 3 | by >> 5
         } 
@@ -194,9 +194,9 @@ func (this *saferplsCipher) expandKey(key []byte) {
  
         if i < 16 { 
             for j = 0; j < 16; j++ { 
-                this.l_key[l + j] = lk[m] + expf[expf[(k + j) & 255]]
+                this.lKey[l + j] = lk[m] + expf[expf[(k + j) & 255]]
 
-                if m == k_bytes {
+                if m == kBytes {
                     m = 0
                 } else {
                     m = m + 1
@@ -204,9 +204,9 @@ func (this *saferplsCipher) expandKey(key []byte) {
             } 
         } else { 
             for j = 0; j < 16; j++ { 
-                this.l_key[l + j] = lk[m] + expf[(k + j) & 255]
+                this.lKey[l + j] = lk[m] + expf[(k + j) & 255]
  
-                if m == k_bytes {
+                if m == kBytes {
                     m = 0
                 } else {
                     m = m + 1
@@ -215,6 +215,6 @@ func (this *saferplsCipher) expandKey(key []byte) {
         } 
     }
 
-    this.k_bytes = k_bytes
+    this.kBytes = kBytes
 }
 

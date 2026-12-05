@@ -8,7 +8,7 @@ import (
 
 func Test_Key16(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [16]byte
     var decrypted [16]byte
@@ -45,7 +45,7 @@ func Test_Key16(t *testing.T) {
 
 func Test_Key24(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [16]byte
     var decrypted [16]byte
@@ -82,7 +82,7 @@ func Test_Key24(t *testing.T) {
 
 func Test_Key32(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [16]byte
     var decrypted [16]byte

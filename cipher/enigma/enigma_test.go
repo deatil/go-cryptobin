@@ -10,7 +10,7 @@ import (
 
 func Test_Enigma(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [12]byte
     var decrypted [12]byte

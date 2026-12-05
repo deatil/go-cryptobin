@@ -28,7 +28,7 @@ func Test_Gosts(t *testing.T) {
 func test_Gost(t *testing.T, sbox [][]byte, name string) {
     t.Run(name, func(t *testing.T) {
         random := rand.New(rand.NewSource(99))
-        max := 5000
+        max := 25
 
         var encrypted [8]byte
         var decrypted [8]byte

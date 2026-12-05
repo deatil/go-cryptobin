@@ -7,13 +7,7 @@ import (
     "github.com/deatil/go-cryptobin/tool/alias"
 )
 
-const BlockSize = 8
-
-const (
-    TAB_LEN = 256
-    SAFER_BLOCK_LEN = 8
-    SAFER_MAX_NOF_ROUNDS = 13
-)
+const BlockSize = 16
 
 type KeySizeError int
 
@@ -22,17 +16,18 @@ func (k KeySizeError) Error() string {
 }
 
 type saferplusCipher struct {
-    local_key [217]uint8
+    key    [][16]byte
+    rounds int
 }
 
 // NewCipher creates and returns a new cipher.Block.
 func NewCipher(key []byte) (cipher.Block, error) {
     k := len(key)
     switch k {
-        case 8, 16:
+        case 16, 24, 32:
             break
         default:
-            return nil, KeySizeError(len(key))
+            return nil, KeySizeError(k)
     }
 
     c := new(saferplusCipher)
@@ -77,299 +72,260 @@ func (this *saferplusCipher) Decrypt(dst, src []byte) {
     this.decrypt(dst, src)
 }
 
-func (this *saferplusCipher) encrypt(dst, src []byte) {
-    var t uint8
-    var rnd uint32
-    var key = this.local_key
+func (this *saferplusCipher) encrypt(ct, pt []byte) {
+    var b = make([]byte, 16)
+    var x int
 
-    var ciphertext [8]uint8
-
-    for i, text := range src {
-        ciphertext[i] = uint8(text)
+    /* do eight rounds */
+    for x = 0; x < 16; x++ {
+        b[x] = pt[x]
     }
 
-    rnd = uint32(key[0])
+    this.ROUND(b,  0);  LT(b, ct)
+    this.ROUND(ct, 2);  LT(ct, b)
+    this.ROUND(b,  4);  LT(b, ct)
+    this.ROUND(ct, 6);  LT(ct, b)
+    this.ROUND(b,  8);  LT(b, ct)
+    this.ROUND(ct, 10); LT(ct, b)
+    this.ROUND(b,  12); LT(b, ct)
+    this.ROUND(ct, 14); LT(ct, b)
 
-    if SAFER_MAX_NOF_ROUNDS < rnd {
-        rnd = SAFER_MAX_NOF_ROUNDS;
+    /* 192-bit key? */
+    if this.rounds > 8 {
+        this.ROUND(b, 16);  LT(b, ct)
+        this.ROUND(ct, 18); LT(ct, b)
+        this.ROUND(b, 20);  LT(b, ct)
+        this.ROUND(ct, 22); LT(ct, b)
     }
 
-    var xi uint32 = 0
-
-    for i := rnd; i > 0; i--  {
-        xi++
-        ciphertext[0] ^= key[xi]
-        xi++
-        ciphertext[1] += key[xi]
-        xi++
-        ciphertext[2] += key[xi]
-        xi++
-        ciphertext[3] ^= key[xi]
-        xi++
-        ciphertext[4] ^= key[xi]
-        xi++
-        ciphertext[5] += key[xi]
-        xi++
-        ciphertext[6] += key[xi]
-        xi++
-        ciphertext[7] ^= key[xi]
-
-        xi++
-        ciphertext[0] = exp_tab[ciphertext[0] & 0xFF] + key[xi]
-        xi++
-        ciphertext[1] = log_tab[ciphertext[1] & 0xFF] ^ key[xi]
-        xi++
-        ciphertext[2] = log_tab[ciphertext[2] & 0xFF] ^ key[xi]
-        xi++
-        ciphertext[3] = exp_tab[ciphertext[3] & 0xFF] + key[xi]
-        xi++
-        ciphertext[4] = exp_tab[ciphertext[4] & 0xFF] + key[xi]
-        xi++
-        ciphertext[5] = log_tab[ciphertext[5] & 0xFF] ^ key[xi]
-        xi++
-        ciphertext[6] = log_tab[ciphertext[6] & 0xFF] ^ key[xi]
-        xi++
-        ciphertext[7] = exp_tab[ciphertext[7] & 0xFF] + key[xi]
-
-        pht(&ciphertext[0], &ciphertext[1])
-        pht(&ciphertext[2], &ciphertext[3])
-        pht(&ciphertext[4], &ciphertext[5])
-        pht(&ciphertext[6], &ciphertext[7])
-
-        pht(&ciphertext[0], &ciphertext[2])
-        pht(&ciphertext[4], &ciphertext[6])
-        pht(&ciphertext[1], &ciphertext[3])
-        pht(&ciphertext[5], &ciphertext[7])
-        pht(&ciphertext[0], &ciphertext[4])
-        pht(&ciphertext[1], &ciphertext[5])
-        pht(&ciphertext[2], &ciphertext[6])
-        pht(&ciphertext[3], &ciphertext[7])
-
-        t = ciphertext[1]
-        ciphertext[1] = ciphertext[4]
-        ciphertext[4] = ciphertext[2]
-        ciphertext[2] = t
-
-        t = ciphertext[3]
-        ciphertext[3] = ciphertext[5]
-        ciphertext[5] = ciphertext[6]
-        ciphertext[6] = t
+    /* 256-bit key? */
+    if this.rounds > 12 {
+        this.ROUND(b, 24);  LT(b, ct)
+        this.ROUND(ct, 26); LT(ct, b)
+        this.ROUND(b, 28);  LT(b, ct)
+        this.ROUND(ct, 30); LT(ct, b)
     }
 
-    xi++
-    ciphertext[0] ^= key[xi]
-    xi++
-    ciphertext[1] += key[xi]
-    xi++
-    ciphertext[2] += key[xi]
-    xi++
-    ciphertext[3] ^= key[xi]
-    xi++
-    ciphertext[4] ^= key[xi]
-    xi++
-    ciphertext[5] += key[xi]
-    xi++
-    ciphertext[6] += key[xi]
-    xi++
-    ciphertext[7] ^= key[xi]
+    ct[0] = b[0] ^ this.key[this.rounds*2][0]
+    ct[1] = (b[1] + this.key[this.rounds*2][1]) & 255
+    ct[2] = (b[2] + this.key[this.rounds*2][2]) & 255
+    ct[3] = b[3] ^ this.key[this.rounds*2][3]
+    ct[4] = b[4] ^ this.key[this.rounds*2][4]
+    ct[5] = (b[5] + this.key[this.rounds*2][5]) & 255
+    ct[6] = (b[6] + this.key[this.rounds*2][6]) & 255
+    ct[7] = b[7] ^ this.key[this.rounds*2][7]
+    ct[8] = b[8] ^ this.key[this.rounds*2][8]
+    ct[9] = (b[9] + this.key[this.rounds*2][9]) & 255
+    ct[10] = (b[10] + this.key[this.rounds*2][10]) & 255
+    ct[11] = b[11] ^ this.key[this.rounds*2][11]
+    ct[12] = b[12] ^ this.key[this.rounds*2][12]
+    ct[13] = (b[13] + this.key[this.rounds*2][13]) & 255
+    ct[14] = (b[14] + this.key[this.rounds*2][14]) & 255
+    ct[15] = b[15] ^ this.key[this.rounds*2][15]
+}
 
-    for iii, kkk := range ciphertext {
-        dst[iii] = byte(kkk)
+func (this *saferplusCipher) decrypt(pt, ct []byte) {
+    var b = make([]byte, 16)
+    var x int
+
+    /* do eight rounds */
+    b[0] = ct[0] ^ this.key[this.rounds*2][0]
+    b[1] = (ct[1] - this.key[this.rounds*2][1]) & 255
+    b[2] = (ct[2] - this.key[this.rounds*2][2]) & 255
+    b[3] = ct[3] ^ this.key[this.rounds*2][3]
+    b[4] = ct[4] ^ this.key[this.rounds*2][4]
+    b[5] = (ct[5] - this.key[this.rounds*2][5]) & 255
+    b[6] = (ct[6] - this.key[this.rounds*2][6]) & 255
+    b[7] = ct[7] ^ this.key[this.rounds*2][7]
+    b[8] = ct[8] ^ this.key[this.rounds*2][8]
+    b[9] = (ct[9] - this.key[this.rounds*2][9]) & 255
+    b[10] = (ct[10] - this.key[this.rounds*2][10]) & 255
+    b[11] = ct[11] ^ this.key[this.rounds*2][11]
+    b[12] = ct[12] ^ this.key[this.rounds*2][12]
+    b[13] = (ct[13] - this.key[this.rounds*2][13]) & 255
+    b[14] = (ct[14] - this.key[this.rounds*2][14]) & 255
+    b[15] = ct[15] ^ this.key[this.rounds*2][15]
+
+    /* 256-bit key? */
+    if this.rounds > 12 {
+        iLT(b, pt); this.iROUND(pt, 30)
+        iLT(pt, b); this.iROUND(b, 28)
+        iLT(b, pt); this.iROUND(pt, 26)
+        iLT(pt, b); this.iROUND(b, 24)
+    }
+
+    /* 192-bit key? */
+    if this.rounds > 8 {
+        iLT(b, pt); this.iROUND(pt, 22)
+        iLT(pt, b); this.iROUND(b, 20)
+        iLT(b, pt); this.iROUND(pt, 18)
+        iLT(pt, b); this.iROUND(b, 16)
+    }
+
+    iLT(b, pt); this.iROUND(pt, 14)
+    iLT(pt, b); this.iROUND(b, 12)
+    iLT(b, pt); this.iROUND(pt,10)
+    iLT(pt, b); this.iROUND(b, 8)
+    iLT(b, pt); this.iROUND(pt,6)
+    iLT(pt, b); this.iROUND(b, 4)
+    iLT(b, pt); this.iROUND(pt,2)
+    iLT(pt, b); this.iROUND(b, 0)
+
+    for x = 0; x < 16; x++ {
+        pt[x] = b[x]
     }
 }
 
-func (this *saferplusCipher) decrypt(dst, src []byte) {
-    var t uint8
-    var rnd uint32
-    var key = this.local_key
+func (this *saferplusCipher) expandKey(key []byte) {
+    var x, z int
+    var y byte
+    var t [33]byte
 
-    var plaintext [8]uint8
+    keylen := len(key)
 
-    for i, text := range src {
-        plaintext[i] = uint8(text)
-    }
+    /* 128 bit key version */
+    if (keylen == 16) {
+        /* copy key into t */
+        y = 0
+        for x = 0; x < 16; x++ { 
+            t[x] = key[x]
+            y ^= key[x]
+        }
+        t[16] = y
 
-    rnd = uint32(key[0])
+        this.key = make([][16]byte, 17)
+  
+        /* make round keys */
+        for x = 0; x < 16; x++ {
+            this.key[0][x] = t[x]
+        }
+  
+        /* make the 16 other keys as a transformation of the first key */
+        for x = 1; x < 17; x++ {
+            /* rotate 3 bits each */
+            for y = 0; y < 17; y++ {
+                t[y] = ((t[y]<<3)|(t[y]>>5)) & 255
+            }
+  
+            /* select and add */
+            z = x
+            for y = 0; y < 16; y++ {
+                this.key[x][y] = (t[z] + safer_bias[x-1][y]) & 255
 
-    if SAFER_MAX_NOF_ROUNDS < rnd {
-        rnd = SAFER_MAX_NOF_ROUNDS
-    }
-
-    var xi uint32 = SAFER_BLOCK_LEN * (1 + 2 * rnd)
-
-    plaintext[7] ^= key[xi]
-    xi--
-    plaintext[6] -= key[xi]
-    xi--
-    plaintext[5] -= key[xi]
-    xi--
-    plaintext[4] ^= key[xi]
-    xi--
-    plaintext[3] ^= key[xi]
-    xi--
-    plaintext[2] -= key[xi]
-    xi--
-    plaintext[1] -= key[xi]
-    xi--
-    plaintext[0] ^= key[xi]
-
-    for i := rnd; i > 0; i--  {
-        t = plaintext[4];
-        plaintext[4] = plaintext[1];
-        plaintext[1] = plaintext[2];
-        plaintext[2] = t;
-
-        t = plaintext[5];
-        plaintext[5] = plaintext[3];
-        plaintext[3] = plaintext[6];
-        plaintext[6] = t;
-
-        ipht(&plaintext[0], &plaintext[4]);
-        ipht(&plaintext[1], &plaintext[5]);
-        ipht(&plaintext[2], &plaintext[6]);
-        ipht(&plaintext[3], &plaintext[7]);
-
-        ipht(&plaintext[0], &plaintext[2]);
-        ipht(&plaintext[4], &plaintext[6]);
-        ipht(&plaintext[1], &plaintext[3]);
-        ipht(&plaintext[5], &plaintext[7]);
-
-        ipht(&plaintext[0], &plaintext[1]);
-        ipht(&plaintext[2], &plaintext[3]);
-        ipht(&plaintext[4], &plaintext[5]);
-        ipht(&plaintext[6], &plaintext[7]);
-
-        xi--
-        plaintext[7] -= key[xi]
-        xi--
-        plaintext[6] ^= key[xi]
-        xi--
-        plaintext[5] ^= key[xi]
-        xi--
-        plaintext[4] -= key[xi]
-        xi--
-        plaintext[3] -= key[xi]
-        xi--
-        plaintext[2] ^= key[xi]
-        xi--
-        plaintext[1] ^= key[xi]
-        xi--
-        plaintext[0] -= key[xi]
-
-        xi--
-        plaintext[7] = log_tab[plaintext[7] & 0xFF] ^ key[xi]
-        xi--
-        plaintext[6] = exp_tab[plaintext[6] & 0xFF] - key[xi]
-        xi--
-        plaintext[5] = exp_tab[plaintext[5] & 0xFF] - key[xi]
-        xi--
-        plaintext[4] = log_tab[plaintext[4] & 0xFF] ^ key[xi]
-        xi--
-        plaintext[3] = log_tab[plaintext[3] & 0xFF] ^ key[xi]
-        xi--
-        plaintext[2] = exp_tab[plaintext[2] & 0xFF] - key[xi]
-        xi--
-        plaintext[1] = exp_tab[plaintext[1] & 0xFF] - key[xi]
-        xi--
-        plaintext[0] = log_tab[plaintext[0] & 0xFF] ^ key[xi]
-    }
-
-    for iii, kkk := range plaintext {
-        dst[iii] = byte(kkk)
-    }
-}
-
-func (this *saferplusCipher) expandKey(keyData []uint8) {
-    var j uint32
-    var ka [9]uint8
-    var kb [9]uint8
-    var key = this.local_key
-    var key_buffer [16]uint8
-
-    var xi uint32 = 0
-
-    strengthened := 1
-    nofRounds := 8
-
-    for k, v := range keyData {
-        key_buffer[k] = v
-    }
-
-    if SAFER_MAX_NOF_ROUNDS < nofRounds {
-        nofRounds = SAFER_MAX_NOF_ROUNDS;
-    }
-
-    key[xi] = uint8(nofRounds)
-    xi++
-
-    ka[SAFER_BLOCK_LEN] = 0;
-    kb[SAFER_BLOCK_LEN] = 0;
-
-    for j = 0; j < SAFER_BLOCK_LEN; j++ {
-        ka[j] = rotl8(key_buffer[j], 5)
-        ka[SAFER_BLOCK_LEN] ^= ka[j];
-
-        if len(keyData) > 8 {
-            key[xi] = key_buffer[j + 8]
-            kb[j] = key[xi]
-            xi++
-        } else {
-            key[xi] = key_buffer[j]
-            kb[j] = key[xi]
-            xi++
+                z++
+                if z == 17 { 
+                    z = 0
+                }
+            }
         }
 
-        kb[SAFER_BLOCK_LEN] ^= kb[j]
-    }
-
-    var i uint
-    for i = 1; i <= uint(nofRounds); i++ {
-
-        var j uint
-        for j = 0; j < SAFER_BLOCK_LEN + 1; j++ {
-            ka[j] = rotl8(ka[j], 6)
-            kb[j] = rotl8(kb[j], 6)
+        this.rounds = 8
+     } else if (keylen == 24) {
+        /* copy key into t */
+        y = 0
+        for x = 0; x < 24; x++ { 
+            t[x] = key[x]
+            y ^= key[x]
         }
 
-        for j = 0; j < SAFER_BLOCK_LEN; j++ {
+        t[24] = y;
 
-            if strengthened == 1 {
-                key[xi] =
-                    (ka[(j + 2 * i - 1) % (SAFER_BLOCK_LEN + 1)] +
-                     exp_tab[exp_tab[18 * i + j + 1]]) &
-                    0xFF
-                xi++
-            } else {
-                key[xi] =
-                    (ka[j] + exp_tab[exp_tab[18 * i + j + 1]]) &
-                    0xFF
-                xi++
+        this.key = make([][16]byte, 25)
+
+        /* make round keys */
+        for x = 0; x < 16; x++ {
+            this.key[0][x] = t[x]
+        }
+  
+        for x = 1; x < 25; x++ {
+            /* rotate 3 bits each */
+            for y = 0; y < 25; y++ {
+                t[y] = ((t[y]<<3)|(t[y]>>5)) & 255
             }
 
-        }
-
-        for j = 0; j < SAFER_BLOCK_LEN; j++ {
-
-            if strengthened == 1 {
-                key[xi] =
-                    (kb[(j + 2 * i) % (SAFER_BLOCK_LEN + 1)] +
-                     exp_tab[exp_tab[18 * i + j + 10]]) &
-                    0xFF
-                xi++
-            } else {
-                key[xi] =
-                    (kb[j] + exp_tab[exp_tab[18 * i + j + 10]]) &
-                    0xFF
-                xi++
+            /* select and add */
+            z = x;
+            for y = 0; y < 16; y++ { 
+                this.key[x][y] = (t[z] + safer_bias[x-1][y]) & 255
+                z++
+                if z == 25 { 
+                    z = 0
+                }
             }
-
         }
-    }
+        this.rounds = 12
+     } else {
+        /* copy key into t */
+        y = 0
+        for x = 0; x < 32; x++ { 
+            t[x] = key[x]
+            y ^= key[x]
+        }
+        t[32] = y
 
-    for j = 0; j < SAFER_BLOCK_LEN + 1; j++ {
-        ka[j] = 0
-        kb[j] = 0
-    }
+        this.key = make([][16]byte, 33)
 
-    this.local_key = key
+        /* make round keys */
+        for x = 0; x < 16; x++ { 
+            this.key[0][x] = t[x]
+        }
+
+        for x = 1; x < 33; x++ {
+            /* rotate 3 bits each */
+            for y = 0; y < 33; y++ {
+                t[y] = ((t[y]<<3)|(t[y]>>5)) & 255
+            }
+            
+            /* select and add */
+            z = x
+            for y = 0; y < 16; y++ {
+                this.key[x][y] = (t[z] + safer_bias[x-1][y]) & 255
+                z++
+                if z == 33 { 
+                    z = 0
+                }
+            }
+        }
+        this.rounds = 16
+     }
 }
+
+func (this *saferplusCipher) ROUND(b []byte, i int)  {
+    b[0]  = (safer_ebox[(b[0] ^ this.key[i][0]) & 255] + this.key[i+1][0]) & 255
+    b[1]  = safer_lbox[(b[1] + this.key[i][1]) & 255] ^ this.key[i+1][1]        
+    b[2]  = safer_lbox[(b[2] + this.key[i][2]) & 255] ^ this.key[i+1][2]        
+    b[3]  = (safer_ebox[(b[3] ^ this.key[i][3]) & 255] + this.key[i+1][3]) & 255
+    b[4]  = (safer_ebox[(b[4] ^ this.key[i][4]) & 255] + this.key[i+1][4]) & 255
+    b[5]  = safer_lbox[(b[5] + this.key[i][5]) & 255] ^ this.key[i+1][5]        
+    b[6]  = safer_lbox[(b[6] + this.key[i][6]) & 255] ^ this.key[i+1][6]        
+    b[7]  = (safer_ebox[(b[7] ^ this.key[i][7]) & 255] + this.key[i+1][7]) & 255
+    b[8]  = (safer_ebox[(b[8] ^ this.key[i][8]) & 255] + this.key[i+1][8]) & 255
+    b[9]  = safer_lbox[(b[9] + this.key[i][9]) & 255] ^ this.key[i+1][9]        
+    b[10] = safer_lbox[(b[10] + this.key[i][10]) & 255] ^ this.key[i+1][10]     
+    b[11] = (safer_ebox[(b[11] ^ this.key[i][11]) & 255] + this.key[i+1][11]) & 255 
+    b[12] = (safer_ebox[(b[12] ^ this.key[i][12]) & 255] + this.key[i+1][12]) & 255 
+    b[13] = safer_lbox[(b[13] + this.key[i][13]) & 255] ^ this.key[i+1][13]     
+    b[14] = safer_lbox[(b[14] + this.key[i][14]) & 255] ^ this.key[i+1][14]     
+    b[15] = (safer_ebox[(b[15] ^ this.key[i][15]) & 255] + this.key[i+1][15]) & 255        
+}
+
+/* This is one inverse key application */
+func (this *saferplusCipher) iROUND(b []byte, i int)  {
+    b[0]  = safer_lbox[(b[0] - this.key[i+1][0]) & 255] ^ this.key[i][0]        
+    b[1]  = (safer_ebox[(b[1] ^ this.key[i+1][1]) & 255] - this.key[i][1]) & 255
+    b[2]  = (safer_ebox[(b[2] ^ this.key[i+1][2]) & 255] - this.key[i][2]) & 255
+    b[3]  = safer_lbox[(b[3] - this.key[i+1][3]) & 255] ^ this.key[i][3]        
+    b[4]  = safer_lbox[(b[4] - this.key[i+1][4]) & 255] ^ this.key[i][4]        
+    b[5]  = (safer_ebox[(b[5] ^ this.key[i+1][5]) & 255] - this.key[i][5]) & 255
+    b[6]  = (safer_ebox[(b[6] ^ this.key[i+1][6]) & 255] - this.key[i][6]) & 255
+    b[7]  = safer_lbox[(b[7] - this.key[i+1][7]) & 255] ^ this.key[i][7]        
+    b[8]  = safer_lbox[(b[8] - this.key[i+1][8]) & 255] ^ this.key[i][8]        
+    b[9]  = (safer_ebox[(b[9] ^ this.key[i+1][9]) & 255] - this.key[i][9]) & 255
+    b[10] = (safer_ebox[(b[10] ^ this.key[i+1][10]) & 255] - this.key[i][10]) & 255 
+    b[11] = safer_lbox[(b[11] - this.key[i+1][11]) & 255] ^ this.key[i][11]     
+    b[12] = safer_lbox[(b[12] - this.key[i+1][12]) & 255] ^ this.key[i][12]     
+    b[13] = (safer_ebox[(b[13] ^ this.key[i+1][13]) & 255] - this.key[i][13]) & 255 
+    b[14] = (safer_ebox[(b[14] ^ this.key[i+1][14]) & 255] - this.key[i][14]) & 255 
+    b[15] = safer_lbox[(b[15] - this.key[i+1][15]) & 255] ^ this.key[i][15]
+}
+

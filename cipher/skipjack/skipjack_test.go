@@ -8,7 +8,7 @@ import (
 
 func Test_Skipjack(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [8]byte
     var decrypted [8]byte

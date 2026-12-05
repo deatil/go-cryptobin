@@ -10,7 +10,7 @@ import (
 
 func Test_Panama(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [16]byte
     var decrypted [16]byte

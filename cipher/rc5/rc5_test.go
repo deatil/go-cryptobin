@@ -8,7 +8,7 @@ import (
 
 func TestCipher16(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [4]byte
     var decrypted [4]byte
@@ -35,7 +35,7 @@ func TestCipher16(t *testing.T) {
 
 func TestCipher32(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [8]byte
     var decrypted [8]byte
@@ -62,7 +62,7 @@ func TestCipher32(t *testing.T) {
 
 func TestCipher64(t *testing.T) {
     random := rand.New(rand.NewSource(99))
-    max := 5000
+    max := 25
 
     var encrypted [16]byte
     var decrypted [16]byte

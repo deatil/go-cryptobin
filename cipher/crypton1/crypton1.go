@@ -16,7 +16,7 @@ func (k KeySizeError) Error() string {
 }
 
 type crypton1Cipher struct {
-    l_key [104]uint32
+    key [104]uint32
 }
 
 // NewCipher creates and returns a new cipher.Block.
@@ -94,10 +94,7 @@ func (this *crypton1Cipher) expandKey(key []byte) {
     l := len(key)
     key_len := uint32(l) * 8
 
-    var in_key []uint32
-    for l2 := 0; l2 < l; l2 += 4 {
-        in_key = append(in_key, bytesToUint32(key[l2:]))
-    }
+    in_key := bytesToUint32s(key)
 
     tu = [4]uint32{}
     tv = [4]uint32{}
@@ -114,6 +111,7 @@ func (this *crypton1Cipher) expandKey(key []byte) {
                 (Byte(in_key[6],3) <<  8) |
                 (Byte(in_key[7],1) << 16) |
                 (Byte(in_key[7],3) << 24)
+            fallthrough
         case 3:
             tu[2] = Byte(in_key[4],0) |
                 (Byte(in_key[4],2) <<  8) |
@@ -123,6 +121,7 @@ func (this *crypton1Cipher) expandKey(key []byte) {
                 (Byte(in_key[4],3) <<  8) |
                 (Byte(in_key[5],1) << 16) |
                 (Byte(in_key[5],3) << 24)
+            fallthrough
         case 2:
             tu[0] = Byte(in_key[0],0) |
                 (Byte(in_key[0],2) <<  8) |
@@ -233,14 +232,14 @@ func (this *crypton1Cipher) expandKey(key []byte) {
     e_key[50] = row_perm(e_key[50])
     e_key[51] = row_perm(rotr(e_key[51],24))
 
-    copy(this.l_key[0:], d_key[:])
-    copy(this.l_key[52:], e_key[:])
+    copy(this.key[0:], d_key[:])
+    copy(this.key[52:], e_key[:])
 };
 
 func (this *crypton1Cipher) encrypt(out_blk []uint32, in_blk []uint32) {
     var b0, b1 [4]uint32
 
-    e_key := this.l_key[52:]
+    e_key := this.key[52:]
 
     b0[0] = in_blk[0] ^ e_key[0]
     b0[1] = in_blk[1] ^ e_key[1]
@@ -273,7 +272,7 @@ func (this *crypton1Cipher) encrypt(out_blk []uint32, in_blk []uint32) {
 func (this *crypton1Cipher) decrypt(out_blk []uint32, in_blk []uint32) {
     var b0, b1 [4]uint32
 
-    d_key := this.l_key[0:52]
+    d_key := this.key[0:52]
 
     b0[0] = in_blk[0] ^ d_key[0]
     b0[1] = in_blk[1] ^ d_key[1]

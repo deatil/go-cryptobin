@@ -9,7 +9,7 @@ import (
     "encoding/pem"
     "encoding/hex"
 
-    "github.com/deatil/go-cryptobin/elliptic/ed521"
+    ed521 "github.com/deatil/go-cryptobin/elliptic/edwards521"
     cryptobin_test "github.com/deatil/go-cryptobin/tool/test"
 )
 

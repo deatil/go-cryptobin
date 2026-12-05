@@ -11,7 +11,7 @@ import (
 
     "golang.org/x/crypto/sha3"
 
-    "github.com/deatil/go-cryptobin/elliptic/ed521"
+    ed521 "github.com/deatil/go-cryptobin/elliptic/edwards521"
 )
 
 var (

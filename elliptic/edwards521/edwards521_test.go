@@ -1,4 +1,4 @@
-package ed521
+package edwards521
 
 import (
     "fmt"
@@ -11,7 +11,6 @@ import (
 
 func bigintFromHex(s string) *big.Int {
     result, _ := new(big.Int).SetString(s, 16)
-
     return result
 }
 

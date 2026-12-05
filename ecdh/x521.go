@@ -7,7 +7,7 @@ import (
     "golang.org/x/crypto/sha3"
 
     "github.com/deatil/go-cryptobin/pubkey/ed521"
-    ed521_curve "github.com/deatil/go-cryptobin/elliptic/ed521"
+    ed521_curve "github.com/deatil/go-cryptobin/elliptic/edwards521"
 )
 
 func X521() Curve {

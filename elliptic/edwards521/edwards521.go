@@ -1,4 +1,4 @@
-package ed521
+package edwards521
 
 import (
     "sync"

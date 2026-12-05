@@ -1,11 +1,12 @@
 package safer
 
 import (
-    "fmt"
     "bytes"
     "testing"
     "math/rand"
     "encoding/hex"
+
+    cryptobin_test "github.com/deatil/go-cryptobin/tool/test"
 )
 
 func Test_KCipher_Key8(t *testing.T) {
@@ -267,17 +268,11 @@ func Test_Check_SK_Key8(t *testing.T) {
 
     var encrypted [8]byte
     cipher.Encrypt(encrypted[:], plainBytes)
-
-    if ciphertext != fmt.Sprintf("%x", encrypted) {
-        t.Errorf("Encrypt error: act=%x, old=%x\n", encrypted, ciphertext)
-    }
+    cryptobin_test.EqualFmt(t, ciphertext, "%x", encrypted)
 
     var decrypted [8]byte
     cipher.Decrypt(decrypted[:], cipherBytes)
-
-    if plaintext != fmt.Sprintf("%x", decrypted) {
-        t.Errorf("Decrypt error: act=%x, old=%x\n", decrypted, plaintext)
-    }
+    cryptobin_test.EqualFmt(t, plaintext, "%x", decrypted)
 }
 
 func Test_Check_SK_Key16(t *testing.T) {
@@ -300,15 +295,9 @@ func Test_Check_SK_Key16(t *testing.T) {
 
     var encrypted [8]byte
     cipher.Encrypt(encrypted[:], plainBytes)
-
-    if ciphertext != fmt.Sprintf("%x", encrypted) {
-        t.Errorf("Encrypt error: act=%x, old=%x\n", encrypted, ciphertext)
-    }
+    cryptobin_test.EqualFmt(t, ciphertext, "%x", encrypted)
 
     var decrypted [8]byte
     cipher.Decrypt(decrypted[:], cipherBytes)
-
-    if plaintext != fmt.Sprintf("%x", decrypted) {
-        t.Errorf("Decrypt error: act=%x, old=%x\n", decrypted, plaintext)
-    }
+    cryptobin_test.EqualFmt(t, plaintext, "%x", decrypted)
 }

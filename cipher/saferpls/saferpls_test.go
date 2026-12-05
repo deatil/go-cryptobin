@@ -5,6 +5,8 @@ import (
     "testing"
     "math/rand"
     "encoding/hex"
+
+    cryptobin_test "github.com/deatil/go-cryptobin/tool/test"
 )
 
 func Test_Key16(t *testing.T) {
@@ -104,15 +106,9 @@ func Test_Key_Check(t *testing.T) {
 
     var encrypted [16]byte
     cipher.Encrypt(encrypted[:], plaintext)
-
-    if !bytes.Equal(ciphertext, encrypted[:]) {
-        t.Errorf("Encrypt error: got=%x, want=%x\n", encrypted, ciphertext)
-    }
+    cryptobin_test.EqualFmt(t, ciphertextHex, "%x", encrypted)
 
     var decrypted [16]byte
     cipher.Decrypt(decrypted[:], ciphertext)
-
-    if !bytes.Equal(plaintext, decrypted[:]) {
-        t.Errorf("Decrypt error: got=%x, want=%x\n", decrypted, plaintext)
-    }
+    cryptobin_test.EqualFmt(t, plaintextHex, "%x", decrypted)
 }

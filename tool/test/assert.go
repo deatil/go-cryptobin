@@ -147,6 +147,12 @@ func IsType(t TestingT, expectedType any, object any, msgAndArgs ...any) bool {
     return true
 }
 
+// Equal asserts that format equal.
+func EqualFmt(t TestingT, expected, format string, a ...any) bool {
+    actual := fmt.Sprintf(format, a...)
+    return Equal(t, expected, actual)
+}
+
 // Equal asserts that two objects are equal.
 func Equal(t TestingT, expected, actual any, msgAndArgs ...any) bool {
     if h, ok := t.(tHelper); ok {

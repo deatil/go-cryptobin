@@ -4,6 +4,7 @@ import (
     "crypto/dsa"
     "crypto/rsa"
     "crypto/ecdsa"
+    "crypto/mldsa"
     "crypto/ed25519"
 
     "github.com/deatil/go-cryptobin/gm/sm2"
@@ -15,10 +16,10 @@ func init() {
         return new(KeyDSA)
     })
     AddKey(GetStructName(&rsa.PrivateKey{}), func() Key {
-        return new(KeyRsa)
+        return new(KeyRSA)
     })
     AddKey(GetStructName(&ecdsa.PrivateKey{}), func() Key {
-        return new(KeyEcdsa)
+        return new(KeyECDSA)
     })
     AddKey(GetStructName(ed25519.PrivateKey{}), func() Key {
         return new(KeyEdDSA)
@@ -28,5 +29,8 @@ func init() {
     })
     AddKey(GetStructName(&gost.PrivateKey{}), func() Key {
         return new(KeyGost)
+    })
+    AddKey(GetStructName(&mldsa.PrivateKey{}), func() Key {
+        return new(KeyMLDSA)
     })
 }

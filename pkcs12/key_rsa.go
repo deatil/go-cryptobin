@@ -7,11 +7,10 @@ import (
     "crypto/x509"
 )
 
-// rsa
-type KeyRsa struct {}
+// RSA
+type KeyRSA struct {}
 
-// 包装
-func (this KeyRsa) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
+func (this KeyRSA) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     priKey, ok := privateKey.(*rsa.PrivateKey)
     if !ok {
         return nil, errors.New("go-cryptobin/pkcs12: private key is err")
@@ -22,8 +21,7 @@ func (this KeyRsa) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, erro
     return pkData, nil
 }
 
-// 包装
-func (this KeyRsa) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
+func (this KeyRSA) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     pkData, err := x509.MarshalPKCS8PrivateKey(privateKey)
     if err != nil {
         return nil, errors.New("go-cryptobin/pkcs12: error encoding PKCS#8 private key: " + err.Error())
@@ -32,8 +30,7 @@ func (this KeyRsa) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte,
     return pkData, nil
 }
 
-// 解析
-func (this KeyRsa) ParsePKCS8PrivateKey(pkData []byte) (crypto.PrivateKey, error) {
+func (this KeyRSA) ParsePKCS8PrivateKey(pkData []byte) (crypto.PrivateKey, error) {
     privateKey, err := x509.ParsePKCS8PrivateKey(pkData)
     if err != nil {
         return nil, errors.New("go-cryptobin/pkcs12: error parsing PKCS#8 private key: " + err.Error())

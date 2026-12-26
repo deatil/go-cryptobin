@@ -11,7 +11,6 @@ import (
 // DSA
 type KeyDSA struct {}
 
-// 包装
 func (this KeyDSA) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     priKey, ok := privateKey.(*dsa.PrivateKey)
     if !ok {
@@ -26,7 +25,6 @@ func (this KeyDSA) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, erro
     return pkData, nil
 }
 
-// 包装
 func (this KeyDSA) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     priKey, ok := privateKey.(*dsa.PrivateKey)
     if !ok {
@@ -41,7 +39,6 @@ func (this KeyDSA) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte,
     return pkData, nil
 }
 
-// 解析
 func (this KeyDSA) ParsePKCS8PrivateKey(pkData []byte) (crypto.PrivateKey, error) {
     privateKey, err := cryptobin_dsa.ParsePKCS8PrivateKey(pkData)
     if err != nil {

@@ -20,7 +20,7 @@ import (
     "github.com/deatil/go-cryptobin/hash/gost/gost34112012512"
 )
 
-// see https://datatracker.ietf.org/doc/html/rfc9579
+// docs https://datatracker.ietf.org/doc/html/rfc9579
 
 type PBMAC1Hash uint
 

@@ -10,7 +10,6 @@ import (
 // SM2
 type KeySM2 struct {}
 
-// 包装
 func (this KeySM2) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     priKey, ok := privateKey.(*sm2.PrivateKey)
     if !ok {
@@ -25,7 +24,6 @@ func (this KeySM2) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, erro
     return pkData, nil
 }
 
-// 包装
 func (this KeySM2) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     priKey, ok := privateKey.(*sm2.PrivateKey)
     if !ok {
@@ -40,7 +38,6 @@ func (this KeySM2) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte,
     return pkData, nil
 }
 
-// 解析
 func (this KeySM2) ParsePKCS8PrivateKey(pkData []byte) (crypto.PrivateKey, error) {
     privateKey, err := sm2.ParsePrivateKey(pkData)
     if err != nil {

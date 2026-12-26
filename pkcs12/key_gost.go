@@ -10,7 +10,6 @@ import (
 // Gost
 type KeyGost struct {}
 
-// 包装
 func (this KeyGost) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     priKey, ok := privateKey.(*gost.PrivateKey)
     if !ok {
@@ -25,7 +24,6 @@ func (this KeyGost) MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, err
     return pkData, nil
 }
 
-// 包装
 func (this KeyGost) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     priKey, ok := privateKey.(*gost.PrivateKey)
     if !ok {
@@ -40,7 +38,6 @@ func (this KeyGost) MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte
     return pkData, nil
 }
 
-// 解析
 func (this KeyGost) ParsePKCS8PrivateKey(pkData []byte) (crypto.PrivateKey, error) {
     privateKey, err := gost.ParsePrivateKey(pkData)
     if err != nil {

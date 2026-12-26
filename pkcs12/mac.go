@@ -119,7 +119,6 @@ func hashByOID(oid asn1.ObjectIdentifier) (func() hash.Hash, int, error) {
     return nil, 0, fmt.Errorf("go-cryptobin/pkcs12: unsupported hash (OID: %s)", oid)
 }
 
-// 返回使用的 Hash 对应的 oid
 // return oid from hash type
 func oidByHash(h Hash) (asn1.ObjectIdentifier, error) {
     switch h {
@@ -240,7 +239,7 @@ func (this MacData) parseMacParam(password []byte) (h func() hash.Hash, key []by
     return
 }
 
-// mac 配置
+// mac options
 type MacOpts struct {
     SaltSize       int // 8
     IterationCount int // 1

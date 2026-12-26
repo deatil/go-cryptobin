@@ -8,62 +8,62 @@ import (
     "encoding/asn1"
 )
 
-// 加密接口
+// cipher interface
 type Cipher interface {
     // oid
     OID() asn1.ObjectIdentifier
 
-    // 值大小
+    // key size
     KeySize() int
 
-    // 是否有 KeyLength
+    // has KeyLength
     HasKeyLength() bool
 
-    // 密码是否需要 Bmp 处理
+    // if password need Bmp format
     NeedBmpPassword() bool
 
-    // 加密, 返回: [加密后数据, 参数, error]
+    // Encrypt, return: [ciphertext, params, error]
     Encrypt(rand io.Reader, key, plaintext []byte) ([]byte, []byte, error)
 
-    // 解密
+    // Decrypt
     Decrypt(key, params, ciphertext []byte) ([]byte, error)
 }
 
-// Key 接口
+// Key interface
 type Key interface {
-    // 包装默认证书
+    // encode private key
     MarshalPrivateKey(privateKey crypto.PrivateKey) (pkData []byte, err error)
 
-    // 包装 PKCS8 证书
+    // encode PKCS8 private key
     MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) (pkData []byte, err error)
 
-    // 解析 PKCS8 证书
+    // parse PKCS8 private key
     ParsePKCS8PrivateKey(pkData []byte) (crypto.PrivateKey, error)
 }
 
-// 数据接口
+// MacKDFParameters
 type MacKDFParameters interface {
-    // 验证
+    // Verify message
     Verify(message []byte, password []byte) (err error)
 }
 
-// KDF 设置接口
+// KDF options interface
 type MacKDFOpts interface {
-    // 构造
+    // Compute
     Compute(message []byte, password []byte) (data MacKDFParameters, err error)
 }
 
 // =================
 
-// 默认
+// defaultKeys
 var defaultKeys = NewKeys()
 
-// 方法
+// key function
 type KeyFunc = func() Key
 
-// Key 数据
+// Key data
 type Keys struct {
-    // 读写锁
+    // rw mutex
     mu sync.RWMutex
 
     keys map[string]KeyFunc
@@ -75,7 +75,7 @@ func NewKeys() *Keys {
     }
 }
 
-// 添加 Key
+// add Key
 func (this *Keys) AddKey(name string, key KeyFunc) {
     this.mu.Lock()
     defer this.mu.Unlock()
@@ -83,12 +83,12 @@ func (this *Keys) AddKey(name string, key KeyFunc) {
     this.keys[name] = key
 }
 
-// 添加 Key
+// add Key
 func AddKey(name string, key KeyFunc) {
     defaultKeys.AddKey(name, key)
 }
 
-// 获取 Key
+// get Key
 func (this *Keys) GetKey(name string) (KeyFunc, error) {
     this.mu.RLock()
     defer this.mu.RUnlock()
@@ -101,12 +101,12 @@ func (this *Keys) GetKey(name string) (KeyFunc, error) {
     return key, nil
 }
 
-// 获取 Key
+// get Key
 func GetKey(name string) (KeyFunc, error) {
     return defaultKeys.GetKey(name)
 }
 
-// 全部
+// all keys
 func (this *Keys) All() map[string]KeyFunc {
     this.mu.RLock()
     defer this.mu.RUnlock()
@@ -114,12 +114,12 @@ func (this *Keys) All() map[string]KeyFunc {
     return this.keys
 }
 
-// 全部
+// all keys
 func AllKey() map[string]KeyFunc {
     return defaultKeys.All()
 }
 
-// 克隆
+// copy
 func (this *Keys) Clone() *Keys {
     this.mu.RLock()
     defer this.mu.RUnlock()
@@ -129,7 +129,7 @@ func (this *Keys) Clone() *Keys {
     }
 }
 
-// 克隆
+// copy
 func CloneKeys() *Keys {
     return defaultKeys.Clone()
 }

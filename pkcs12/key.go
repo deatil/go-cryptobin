@@ -6,7 +6,7 @@ import (
     "reflect"
 )
 
-// 反射获取结构体名称
+// get struct name
 func GetStructName(s any) (name string) {
     p := reflect.TypeOf(s)
 
@@ -24,7 +24,7 @@ func GetStructName(s any) (name string) {
     return name + p.Name()
 }
 
-// 从注册的 key 列表解析证书
+// parse pkcs8 private key from reg keys
 func ParsePKCS8PrivateKey(pkData []byte) (privateKey crypto.PrivateKey, err error) {
     allkey := AllKey()
 
@@ -37,7 +37,7 @@ func ParsePKCS8PrivateKey(pkData []byte) (privateKey crypto.PrivateKey, err erro
     return nil, errors.New("go-cryptobin/pkcs12: error parsing PKCS#8 private key: " + err.Error())
 }
 
-// 从注册的 key 列表编码证书
+// marshal pkcs8 private key from reg keys
 func MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     keytype := GetStructName(privateKey)
 
@@ -49,7 +49,7 @@ func MarshalPKCS8PrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     return key().MarshalPKCS8PrivateKey(privateKey)
 }
 
-// 从注册的 key 列表编码证书
+// marshal private key from reg keys
 func MarshalPrivateKey(privateKey crypto.PrivateKey) ([]byte, error) {
     keytype := GetStructName(privateKey)
 

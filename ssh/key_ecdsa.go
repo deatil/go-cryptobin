@@ -64,7 +64,7 @@ func (this KeyECDSA) Marshal(key crypto.PrivateKey, comment string) (string, []b
 }
 
 // Parse key
-func (this KeyECDSA) Parse(rest []byte) (crypto.PrivateKey, string, error) {
+func (this KeyECDSA) Parse(rest []byte, keytype string) (crypto.PrivateKey, string, error) {
     key := struct {
         Curve   string
         Pub     []byte

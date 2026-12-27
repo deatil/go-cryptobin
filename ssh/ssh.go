@@ -111,7 +111,7 @@ func ParseOpenSSHPrivateKeyWithPassword(key []byte, password []byte) (crypto.Pri
         return nil, "", err
     }
 
-    parsedKey, comment, err := newKey.Parse(pk1.Rest)
+    parsedKey, comment, err := newKey.Parse(pk1.Rest, pk1.Keytype)
     if err != nil {
         return nil, "", err
     }

@@ -56,7 +56,7 @@ func (this KeyRSA) Marshal(key crypto.PrivateKey, comment string) (string, []byt
 }
 
 // Parse key
-func (this KeyRSA) Parse(rest []byte) (crypto.PrivateKey, string, error) {
+func (this KeyRSA) Parse(rest []byte, keytype string) (crypto.PrivateKey, string, error) {
     // https://github.com/openssh/openssh-portable/blob/master/sshkey.c
     key := struct {
         N       *big.Int

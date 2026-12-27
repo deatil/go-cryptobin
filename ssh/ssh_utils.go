@@ -63,7 +63,7 @@ type Key interface {
 
     // 解析
     // Parse
-    Parse(data []byte) (crypto.PrivateKey, string, error)
+    Parse(data []byte, keytype string) (crypto.PrivateKey, string, error)
 }
 
 var ciphers = make(map[string]func() Cipher)

@@ -4,6 +4,7 @@ import (
     "crypto/dsa"
     "crypto/rsa"
     "crypto/ecdsa"
+    "crypto/mldsa"
     "crypto/ed25519"
 
     "github.com/deatil/go-cryptobin/gm/sm2"
@@ -40,6 +41,14 @@ func init() {
     })
     AddKey(GetStructName(ed25519.PublicKey{}), func() Key {
         return new(PublicKeyEdDSA)
+    })
+
+    // MLDSA
+    AddKey(GetStructName(&mldsa.PrivateKey{}), func() Key {
+        return new(PublicKeyMLDSA)
+    })
+    AddKey(GetStructName(&mldsa.PublicKey{}), func() Key {
+        return new(PublicKeyMLDSA)
     })
 
     // SM2

@@ -10,6 +10,7 @@ import (
     "crypto/dsa"
     "crypto/rand"
     "crypto/ecdsa"
+    "crypto/mldsa"
     "crypto/ed25519"
     "crypto/elliptic"
 
@@ -362,4 +363,142 @@ func Test_ParseSSHKey_DSA(t *testing.T) {
     assertNotEmpty(sshComment, "Test_ParseSSHKey_DSA-sshComment")
 
     assertEqual(sshComment, "test-ssh", "Test_ParseSSHKey_DSA")
+}
+
+func Test_ParseSSHKey_MldsaEn(t *testing.T) {
+    assertEqual := cryptobin_test.AssertEqualT(t)
+    assertNoError := cryptobin_test.AssertNoErrorT(t)
+    assertNotEmpty := cryptobin_test.AssertNotEmptyT(t)
+
+    privateKey, err := mldsa.GenerateKey(mldsa.MLDSA65())
+    assertNoError(err, "ParseSSHKey_MldsaEn-privateKey")
+
+    block, err := MarshalOpenSSHPrivateKeyWithPassword(
+        rand.Reader,
+        privateKey,
+        "ssh",
+        []byte("123"),
+        Opts{
+            Cipher:  GetCipherFromName("AES256CBC"),
+            KDFOpts: BcryptOpts{
+                SaltSize: 16,
+                Rounds:   16,
+            },
+        },
+    )
+    assertNoError(err, "ParseSSHKey_MldsaEn-Marshal")
+
+    blockkeyData := pem.EncodeToMemory(block)
+
+    sshkeyName, sshComment, err := testParseSSHKey(string(blockkeyData), "123")
+    assertNoError(err, "ParseSSHKey_MldsaEn")
+    assertNotEmpty(sshkeyName, "ParseSSHKey_MldsaEn")
+    assertNotEmpty(sshComment, "ParseSSHKey_MldsaEn")
+
+    assertEqual(sshComment, "ssh", "ParseSSHKey_MldsaEn")
+}
+
+func Test_ParseSSHKey_Mldsa(t *testing.T) {
+    assertEqual := cryptobin_test.AssertEqualT(t)
+    assertNoError := cryptobin_test.AssertNoErrorT(t)
+    assertNotEmpty := cryptobin_test.AssertNotEmptyT(t)
+
+    privateKey, err := mldsa.GenerateKey(mldsa.MLDSA65())
+    assertNoError(err, "ParseSSHKey_Mldsa-privateKey")
+
+    block, err := MarshalOpenSSHPrivateKey(rand.Reader, privateKey, "test-ssh")
+    assertNoError(err, "ParseSSHKey_Mldsa-Marshal")
+
+    blockkeyData := pem.EncodeToMemory(block)
+
+    sshkeyName, sshComment, err := testParseSSHKey(string(blockkeyData), "")
+    assertNoError(err, "ParseSSHKey_Mldsa")
+    assertNotEmpty(sshkeyName, "ParseSSHKey_Mldsa")
+    assertNotEmpty(sshComment, "ParseSSHKey_MldsaEn")
+
+    assertEqual(sshComment, "test-ssh", "ParseSSHKey_Mldsa")
+}
+
+func Test_ParseSSHKey_Mldsa_With_Pass(t *testing.T) {
+    assertEqual := cryptobin_test.AssertEqualT(t)
+    assertNoError := cryptobin_test.AssertNoErrorT(t)
+    assertNotEmpty := cryptobin_test.AssertNotEmptyT(t)
+
+    privateKey, err := mldsa.GenerateKey(mldsa.MLDSA65())
+    assertNoError(err, "Test_ParseSSHKey_Mldsa_With_Pass-privateKey")
+
+    password := []byte("pass-data")
+
+    block, err := MarshalOpenSSHPrivateKeyWithPassword(rand.Reader, privateKey, "test-ssh123", password)
+    assertNoError(err, "Test_ParseSSHKey_Mldsa_With_Pass-Marshal")
+
+    blockkeyData := pem.EncodeToMemory(block)
+
+    sshkeyName, sshComment, err := testParseSSHKey(string(blockkeyData), string(password))
+    assertNoError(err, "Test_ParseSSHKey_Mldsa_With_Pass")
+    assertNotEmpty(sshkeyName, "Test_ParseSSHKey_Mldsa_With_Pass-sshkeyName")
+    assertNotEmpty(sshComment, "Test_ParseSSHKey_Mldsa_With_Pass-commit")
+
+    assertEqual(sshComment, "test-ssh123", "Test_ParseSSHKey_Mldsa_With_Pass")
+
+    block2, _ := pem.Decode(blockkeyData)
+
+    w, err := ParseOpenSSHPrivateKeyToInfo(block2.Bytes)
+    assertNoError(err, "Test_ParseSSHKey_DSA-ParseOpenSSHPrivateKeyToInfo")
+    assertEqual(w.CipherName, "aes256-ctr", "Test_ParseSSHKey_DSA-CipherName")
+    assertEqual(w.KdfName, "bcrypt", "Test_ParseSSHKey_DSA-KdfName")
+}
+
+func test_ParseSSHKey_Mldsa_With_Pass_And_Opts(t *testing.T, opts Opts) {
+    assertEqual := cryptobin_test.AssertEqualT(t)
+    assertNoError := cryptobin_test.AssertNoErrorT(t)
+    assertNotEmpty := cryptobin_test.AssertNotEmptyT(t)
+
+    privateKey, err := mldsa.GenerateKey(mldsa.MLDSA65())
+    assertNoError(err, "test_ParseSSHKey_Mldsa_With_Pass_And_Opts-privateKey")
+
+    password := []byte("pass-data")
+
+    block, err := MarshalOpenSSHPrivateKeyWithPassword(rand.Reader, privateKey, "test-ssh123", password, opts)
+    assertNoError(err, "test_ParseSSHKey_Mldsa_With_Pass_And_Opts-Marshal")
+
+    blockkeyData := pem.EncodeToMemory(block)
+
+    sshkeyName, sshComment, err := testParseSSHKey(string(blockkeyData), string(password))
+    assertNoError(err, "test_ParseSSHKey_Mldsa_With_Pass_And_Opts")
+    assertNotEmpty(sshkeyName, "test_ParseSSHKey_Mldsa_With_Pass_And_Opts-sshkeyName")
+    assertNotEmpty(sshComment, "test_ParseSSHKey_Mldsa_With_Pass_And_Opts-commit")
+
+    assertEqual(sshComment, "test-ssh123", "test_ParseSSHKey_Mldsa_With_Pass_And_Opts")
+}
+
+func Test_ParseSSHKey_Mldsa_With_Pass_And_Opts(t *testing.T) {
+    newOpts := func(cip Cipher) Opts {
+        return Opts{
+            Cipher:  cip,
+            KDFOpts: BcryptOpts{
+                SaltSize: 16,
+                Rounds:   16,
+            },
+        }
+    }
+    newOpts2 := func(cip Cipher) Opts {
+        return Opts{
+            Cipher:  cip,
+            KDFOpts: BcryptbinOpts{
+                SaltSize: 16,
+                Rounds:   16,
+            },
+        }
+    }
+
+    for name, cip := range cipherMap {
+        t.Run(name + " BcryptOpts", func(t *testing.T) {
+            test_ParseSSHKey_Mldsa_With_Pass_And_Opts(t, newOpts(cip))
+        })
+
+        t.Run(name + " BcryptbinOpts", func(t *testing.T) {
+            test_ParseSSHKey_Mldsa_With_Pass_And_Opts(t, newOpts2(cip))
+        })
+    }
 }

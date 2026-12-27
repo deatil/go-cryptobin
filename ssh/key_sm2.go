@@ -53,7 +53,7 @@ func (this KeySM2) Marshal(key crypto.PrivateKey, comment string) (string, []byt
 }
 
 // Parse key
-func (this KeySM2) Parse(rest []byte) (crypto.PrivateKey, string, error) {
+func (this KeySM2) Parse(rest []byte, keytype string) (crypto.PrivateKey, string, error) {
     key := struct {
         Pub     []byte
         D       *big.Int

@@ -4,6 +4,7 @@ import (
     "crypto/rsa"
     "crypto/dsa"
     "crypto/ecdsa"
+    "crypto/mldsa"
     "crypto/ed25519"
 
     "golang.org/x/crypto/ssh"
@@ -51,5 +52,18 @@ func init() {
     })
     AddKey(KeyAlgoSM2, func() Key {
         return new(KeySM2)
+    })
+
+    AddKey(GetStructName(&mldsa.PrivateKey{}), func() Key {
+        return new(KeyMLDSA)
+    })
+    AddKey(KeyAlgoMLDSA44, func() Key {
+        return new(KeyMLDSA)
+    })
+    AddKey(KeyAlgoMLDSA65, func() Key {
+        return new(KeyMLDSA)
+    })
+    AddKey(KeyAlgoMLDSA87, func() Key {
+        return new(KeyMLDSA)
     })
 }

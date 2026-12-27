@@ -23,7 +23,7 @@ func init() {
     AddKey(GetStructName(&dsa.PrivateKey{}), func() Key {
         return new(KeyDSA)
     })
-    AddKey(ssh.KeyAlgoDSA, func() Key {
+    AddKey(KeyAlgoDSA, func() Key {
         return new(KeyDSA)
     })
 

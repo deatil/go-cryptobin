@@ -502,3 +502,4 @@ func Test_ParseSSHKey_Mldsa_With_Pass_And_Opts(t *testing.T) {
         })
     }
 }
+

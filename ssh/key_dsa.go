@@ -10,6 +10,8 @@ import (
     "golang.org/x/crypto/ssh"
 )
 
+const KeyAlgoDSA = "ssh-dss"
+
 // DSA key
 type KeyDSA struct {}
 
@@ -20,7 +22,7 @@ func (this KeyDSA) Marshal(key crypto.PrivateKey, comment string) (string, []byt
         return "", nil, nil, errors.New(fmt.Sprintf("unsupported key type %T", key))
     }
 
-    keyType := ssh.KeyAlgoDSA
+    keyType := KeyAlgoDSA
 
     pubKey := struct {
         KeyType string

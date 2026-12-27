@@ -129,12 +129,13 @@ func test_CheckKeyPair2(t *testing.T, keyType string) {
     prikey := obj0.CreateOpenSSHPrivateKey().ToKeyBytes()
     assertNotEmpty(prikey, "test_CheckKeyPair2-PrivateKey")
 
-    pubkey := obj0.CreateOpenSSHPublicKey().ToKeyBytes()
-    assertNotEmpty(pubkey, "test_CheckKeyPair2-PublicKey")
+    pubkey0 := obj0.CreateOpenSSHPublicKey()
+    assertNoError(pubkey0.Error(), "test_CheckKeyPair2-PublicKey1")
+    assertNotEmpty(pubkey0.ToKeyBytes(), "test_CheckKeyPair2-PublicKey")
 
     obj := New().
         FromOpenSSHPrivateKey(prikey).
-        FromOpenSSHPublicKey(pubkey)
+        FromOpenSSHPublicKey(pubkey0.ToKeyBytes())
 
     assertNoError(obj.Error(), "test_CheckKeyPair2")
     assertTrue(obj.CheckKeyPair(), "test_CheckKeyPair2")

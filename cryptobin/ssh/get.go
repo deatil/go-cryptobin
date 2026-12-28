@@ -5,6 +5,7 @@ import (
     "crypto/rsa"
     "crypto/dsa"
     "crypto/ecdsa"
+    "crypto/mldsa"
     "crypto/ed25519"
     "crypto/elliptic"
 
@@ -28,6 +29,8 @@ func (this SSH) GetPrivateKeyType() PublicKeyType {
             return KeyTypeDSA
         case *ecdsa.PrivateKey:
             return KeyTypeECDSA
+        case *mldsa.PrivateKey:
+            return KeyTypeMLDSA
         case ed25519.PrivateKey:
             return KeyTypeEdDSA
         case *sm2.PrivateKey:
@@ -56,6 +59,8 @@ func (this SSH) GetPublicKeyType() PublicKeyType {
             return KeyTypeDSA
         case *ecdsa.PublicKey:
             return KeyTypeECDSA
+        case *mldsa.PublicKey:
+            return KeyTypeMLDSA
         case ed25519.PublicKey:
             return KeyTypeEdDSA
         case *sm2.PublicKey:
@@ -88,6 +93,10 @@ func (this SSH) GetComment() string {
 // get DSA ParameterSizes
 func (this SSH) GetParameterSizes() dsa.ParameterSizes {
     return this.options.ParameterSizes
+}
+
+func (this SSH) GetParameters() mldsa.Parameters {
+    return this.options.Parameters
 }
 
 // get Options Curve

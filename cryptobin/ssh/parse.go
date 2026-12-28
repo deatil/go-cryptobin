@@ -30,6 +30,10 @@ var (
     oidPublicKeyDSA     = asn1.ObjectIdentifier{1, 2, 840, 10040, 4, 1}
     oidPublicKeyECDSA   = asn1.ObjectIdentifier{1, 2, 840, 10045, 2, 1}
     oidPublicKeyEd25519 = asn1.ObjectIdentifier{1, 3, 101, 112}
+
+	oidPublicKeyMLDSA44 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 17}
+	oidPublicKeyMLDSA65 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 18}
+	oidPublicKeyMLDSA87 = asn1.ObjectIdentifier{2, 16, 840, 1, 101, 3, 4, 3, 19}
 )
 
 // Parse OpenSSH PrivateKey From PEM
@@ -170,6 +174,10 @@ func (this SSH) ParsePKCS8PrivateKeyFromPEM(key []byte) (crypto.PrivateKey, erro
             } else {
                 parsedKey, err = x509.ParsePKCS8PrivateKey(block.Bytes)
             }
+        case privKey.Algo.Algorithm.Equal(oidPublicKeyMLDSA44),
+            privKey.Algo.Algorithm.Equal(oidPublicKeyMLDSA65),
+            privKey.Algo.Algorithm.Equal(oidPublicKeyMLDSA87):
+            parsedKey, err = x509.ParsePKCS8PrivateKey(block.Bytes)
         case privKey.Algo.Algorithm.Equal(oidPublicKeyEd25519):
             parsedKey, err = x509.ParsePKCS8PrivateKey(block.Bytes)
         default:
@@ -225,6 +233,10 @@ func (this SSH) ParsePKCS8PrivateKeyFromPEMWithPassword(key []byte, password []b
             } else {
                 parsedKey, err = x509.ParsePKCS8PrivateKey(blockDecrypted)
             }
+        case privKey.Algo.Algorithm.Equal(oidPublicKeyMLDSA44),
+            privKey.Algo.Algorithm.Equal(oidPublicKeyMLDSA65),
+            privKey.Algo.Algorithm.Equal(oidPublicKeyMLDSA87):
+            parsedKey, err = x509.ParsePKCS8PrivateKey(blockDecrypted)
         case privKey.Algo.Algorithm.Equal(oidPublicKeyEd25519):
             parsedKey, err = x509.ParsePKCS8PrivateKey(blockDecrypted)
         default:
@@ -275,6 +287,10 @@ func (this SSH) ParsePKCS8PublicKeyFromPEM(key []byte) (crypto.PublicKey, error)
             } else {
                 parsedKey, err = x509.ParsePKIXPublicKey(block.Bytes)
             }
+        case pubkey.Algo.Algorithm.Equal(oidPublicKeyMLDSA44),
+            pubkey.Algo.Algorithm.Equal(oidPublicKeyMLDSA65),
+            pubkey.Algo.Algorithm.Equal(oidPublicKeyMLDSA87):
+            parsedKey, err = x509.ParsePKIXPublicKey(block.Bytes)
         case pubkey.Algo.Algorithm.Equal(oidPublicKeyEd25519):
             parsedKey, err = x509.ParsePKIXPublicKey(block.Bytes)
         default:

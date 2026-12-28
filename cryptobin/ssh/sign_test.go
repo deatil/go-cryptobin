@@ -108,6 +108,7 @@ func Test_CheckKeyPair2(t *testing.T) {
         "DSA",
         "ECDSA",
         "EdDSA",
+        "MLDSA",
         "SM2",
     }
 
@@ -147,6 +148,7 @@ func Test_Sign2(t *testing.T) {
         "DSA",
         "ECDSA",
         "EdDSA",
+        "MLDSA",
         "SM2",
     }
 

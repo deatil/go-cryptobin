@@ -6,6 +6,7 @@ import (
     "crypto/rsa"
     "crypto/dsa"
     "crypto/ecdsa"
+    "crypto/mldsa"
     "crypto/ed25519"
 
     "github.com/deatil/go-cryptobin/gm/sm2"
@@ -46,6 +47,14 @@ func (this SSH) GenerateKeyWithSeed(reader io.Reader) SSH {
 
             this.privateKey = privateKey
             this.publicKey  = publicKey
+        case KeyTypeMLDSA:
+            privateKey, err := mldsa.GenerateKey(this.options.Parameters)
+            if err != nil {
+                return this.AppendError(err)
+            }
+
+            this.privateKey = privateKey
+            this.publicKey  = privateKey.Public()
         case KeyTypeSM2:
             privateKey, err := sm2.GenerateKey(reader)
             if err != nil {

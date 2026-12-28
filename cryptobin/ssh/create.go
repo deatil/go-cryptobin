@@ -6,6 +6,7 @@ import (
     "crypto/rsa"
     "crypto/dsa"
     "crypto/ecdsa"
+    "crypto/mldsa"
     "crypto/ed25519"
     "crypto/x509"
     "encoding/pem"
@@ -69,6 +70,8 @@ func (this SSH) CreatePrivateKey() SSH {
             privateKeyBytes, err = pubkey_dsa.MarshalPKCS8PrivateKey(prikey)
         case *ecdsa.PrivateKey:
             privateKeyBytes, err = x509.MarshalPKCS8PrivateKey(prikey)
+        case *mldsa.PrivateKey:
+            privateKeyBytes, err = x509.MarshalPKCS8PrivateKey(prikey)
         case ed25519.PrivateKey:
             privateKeyBytes, err = x509.MarshalPKCS8PrivateKey(prikey)
         case *sm2.PrivateKey:
@@ -112,6 +115,8 @@ func (this SSH) CreatePrivateKeyWithPassword(password []byte, opts ...any) SSH {
         case *dsa.PrivateKey:
             privateKeyBytes, err = pubkey_dsa.MarshalPKCS8PrivateKey(prikey)
         case *ecdsa.PrivateKey:
+            privateKeyBytes, err = x509.MarshalPKCS8PrivateKey(prikey)
+        case *mldsa.PrivateKey:
             privateKeyBytes, err = x509.MarshalPKCS8PrivateKey(prikey)
         case ed25519.PrivateKey:
             privateKeyBytes, err = x509.MarshalPKCS8PrivateKey(prikey)
@@ -158,6 +163,8 @@ func (this SSH) CreatePublicKey() SSH {
         case *dsa.PublicKey:
             publicKeyBytes, err = pubkey_dsa.MarshalPKCS8PublicKey(pubkey)
         case *ecdsa.PublicKey:
+            publicKeyBytes, err = x509.MarshalPKIXPublicKey(pubkey)
+        case *mldsa.PublicKey:
             publicKeyBytes, err = x509.MarshalPKIXPublicKey(pubkey)
         case ed25519.PublicKey:
             publicKeyBytes, err = x509.MarshalPKIXPublicKey(pubkey)

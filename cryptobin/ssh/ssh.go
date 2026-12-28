@@ -4,6 +4,7 @@ import (
     "strconv"
     "crypto"
     "crypto/dsa"
+    "crypto/mldsa"
     "crypto/elliptic"
 )
 
@@ -22,6 +23,8 @@ func (typ PublicKeyType) String() string {
             return "ECDSA"
         case KeyTypeEdDSA:
             return "EdDSA"
+        case KeyTypeMLDSA:
+            return "MLDSA"
         case KeyTypeSM2:
             return "SM2"
         default:
@@ -35,6 +38,7 @@ const (
     KeyTypeDSA
     KeyTypeECDSA
     KeyTypeEdDSA
+    KeyTypeMLDSA
     KeyTypeSM2
 )
 
@@ -51,6 +55,9 @@ type Options struct {
 
     // DSA ParameterSizes
     ParameterSizes dsa.ParameterSizes
+
+    // mldsa Parameters
+    Parameters mldsa.Parameters
 
     // ecc curve
     Curve elliptic.Curve
@@ -97,6 +104,7 @@ func NewSSH() SSH {
         options: Options{
             PublicKeyType:  KeyTypeRSA,
             ParameterSizes: dsa.L1024N160,
+            Parameters:     mldsa.MLDSA65(),
             Curve:          elliptic.P256(),
             Bits:           2048,
         },

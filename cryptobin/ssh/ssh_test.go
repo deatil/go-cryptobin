@@ -6,6 +6,7 @@ import (
     "testing"
     "crypto/dsa"
     "crypto/rsa"
+    "crypto/mldsa"
     "crypto/rand"
     "crypto/elliptic"
 
@@ -19,6 +20,7 @@ func Test_GenKey(t *testing.T) {
         "DSA",
         "ECDSA",
         "EdDSA",
+        "MLDSA",
         "SM2",
     }
 
@@ -76,6 +78,7 @@ func Test_GenKey2(t *testing.T) {
         "DSA",
         "ECDSA",
         "EdDSA",
+        "MLDSA",
         "SM2",
     }
 
@@ -138,6 +141,7 @@ func Test_GenKey3(t *testing.T) {
         KeyTypeDSA,
         KeyTypeECDSA,
         KeyTypeEdDSA,
+        KeyTypeMLDSA,
         KeyTypeSM2,
     }
 
@@ -157,6 +161,7 @@ func test_GenKey3(t *testing.T, keyType PublicKeyType) {
         opt := Options{
             PublicKeyType:  ktype,
             ParameterSizes: dsa.L1024N160,
+            Parameters:     mldsa.MLDSA65(),
             Curve:          elliptic.P256(),
             Bits:           2048,
         }
@@ -180,6 +185,9 @@ func test_GenKey3(t *testing.T, keyType PublicKeyType) {
         assertNoError(newSSH.Error(), "Test_GenKey3-newSSH")
 
         assertEqual(newSSH.GetPrivateKey(), obj.GetPrivateKey(), "Test_GenKey3-newSSH")
+
+        assertEqual(obj.GetPrivateKeyType(), keyType, "Test_GenKey3-prikey-keyType")
+        assertEqual(obj.GetPublicKeyType(), keyType, "Test_GenKey3-pubkey-keyType")
 
         newSSH2 := New().FromPublicKey(pubkey)
         assertNoError(newSSH2.Error(), "Test_GenKey3-newSSH2")
@@ -596,3 +604,81 @@ func Test_ParseOpenSSHPrivateKeyToInfoFromPEM_And_En(t *testing.T) {
     )
     assertEqual(info.NumKeys, uint32(1), "NumKeys")
 }
+
+func Test_GenKey_MLDSA(t *testing.T) {
+    cases := []string{
+        "MLDSA44",
+        "MLDSA65",
+        "MLDSA87",
+    }
+
+    for _, c := range cases {
+        t.Run(c, func(t *testing.T) {
+            test_GenKey_MLDSA(t, c)
+        })
+    }
+}
+
+func test_GenKey_MLDSA(t *testing.T, curve string) {
+    assertNoError := cryptobin_test.AssertNoErrorT(t)
+    assertEqual := cryptobin_test.AssertEqualT(t)
+    assertNotEmpty := cryptobin_test.AssertNotEmptyT(t)
+
+    obj := New().
+        SetPublicKeyType("MLDSA").
+        SetParameters(curve).
+        GenerateKey()
+    assertNoError(obj.Error(), "test_GenKey_MLDSA")
+
+    prikey := obj.CreateOpenSSHPrivateKey().ToKeyBytes()
+    assertNotEmpty(prikey, "test_GenKey_MLDSA-PrivateKey")
+
+    pubkey := obj.CreateOpenSSHPublicKey().ToKeyBytes()
+    assertNotEmpty(pubkey, "test_GenKey_MLDSA-PublicKey")
+
+    newSSH := New().FromOpenSSHPrivateKey(prikey)
+    assertNoError(newSSH.Error(), "test_GenKey_MLDSA-newSSH")
+
+    assertEqual(newSSH.GetPrivateKey(), obj.GetPrivateKey(), "test_GenKey_MLDSA-newSSH")
+
+    newSSH2 := New().FromOpenSSHPublicKey(pubkey)
+    assertNoError(newSSH2.Error(), "test_GenKey_MLDSA-newSSH2")
+
+    assertEqual(newSSH2.GetPublicKey(), obj.GetPublicKey(), "test_GenKey_MLDSA-newSSH2")
+}
+
+func Test_GenKey_MLDSA_With_Comment(t *testing.T) {
+    assertNoError := cryptobin_test.AssertNoErrorT(t)
+    assertEqual := cryptobin_test.AssertEqualT(t)
+    assertNotEmpty := cryptobin_test.AssertNotEmptyT(t)
+
+    comment := "test-comment"
+
+    obj := New().
+        SetPublicKeyType("MLDSA").
+        GenerateKey()
+    assertNoError(obj.Error(), "Test_GenKey_MLDSA_With_Comment")
+
+    prikey := obj.WithComment(comment).
+        CreateOpenSSHPrivateKey().
+        ToKeyBytes()
+    assertNotEmpty(prikey, "Test_GenKey_MLDSA_With_Comment-PrivateKey")
+
+    pubkey := obj.WithComment(comment).
+        CreateOpenSSHPublicKey().
+        ToKeyBytes()
+    assertNotEmpty(pubkey, "Test_GenKey_MLDSA_With_Comment-PublicKey")
+
+    newSSH := New().FromOpenSSHPrivateKey(prikey)
+    assertNoError(newSSH.Error(), "Test_GenKey_MLDSA_With_Comment-newSSH")
+
+    assertEqual(newSSH.GetPrivateKey(), obj.GetPrivateKey(), "Test_GenKey_MLDSA_With_Comment-newSSH")
+    assertEqual(newSSH.GetComment(), comment, "Test_GenKey_MLDSA_With_Comment-newSSH-comment")
+
+    newSSH2 := New().FromOpenSSHPublicKey(pubkey)
+    assertNoError(newSSH2.Error(), "Test_GenKey_MLDSA_With_Comment-newSSH2")
+
+    assertEqual(newSSH2.GetPublicKey(), obj.GetPublicKey(), "Test_GenKey_MLDSA_With_Comment-newSSH2")
+    assertEqual(newSSH2.GetComment(), comment, "Test_GenKey_MLDSA_With_Comment-newSSH2-comment")
+}
+

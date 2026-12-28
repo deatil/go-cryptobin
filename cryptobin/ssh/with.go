@@ -4,6 +4,7 @@ import (
     "errors"
     "crypto"
     "crypto/dsa"
+    "crypto/mldsa"
     "crypto/elliptic"
 
     "golang.org/x/crypto/ssh"
@@ -59,7 +60,7 @@ func (this SSH) WithPublicKeyType(keyType PublicKeyType) SSH {
 
 // set public key type
 // params:
-// [ RSA | DSA | ECDSA | EdDSA | SM2 ]
+// [ RSA | DSA | ECDSA | EdDSA | MLDSA | SM2 ]
 func (this SSH) SetPublicKeyType(keyType string) SSH {
     switch keyType {
         case "RSA":
@@ -70,6 +71,8 @@ func (this SSH) SetPublicKeyType(keyType string) SSH {
             this.options.PublicKeyType = KeyTypeECDSA
         case "EdDSA":
             this.options.PublicKeyType = KeyTypeEdDSA
+        case "MLDSA":
+            this.options.PublicKeyType = KeyTypeMLDSA
         case "SM2":
             this.options.PublicKeyType = KeyTypeSM2
     }
@@ -125,6 +128,28 @@ func (this SSH) SetParameterSizes(ln string) SSH {
             this.options.ParameterSizes = dsa.L2048N256
         case "L3072N256":
             this.options.ParameterSizes = dsa.L3072N256
+    }
+
+    return this
+}
+
+func (this SSH) WithParameters(parameters mldsa.Parameters) SSH {
+    this.options.Parameters = parameters
+
+    return this
+}
+
+// With mldsa Parameters
+// params:
+// [ MLDSA44 | MLDSA65 | MLDSA87  ]
+func (this SSH) SetParameters(params string) SSH {
+    switch params {
+        case "MLDSA44":
+            this.options.Parameters = mldsa.MLDSA44()
+        case "MLDSA65":
+            this.options.Parameters = mldsa.MLDSA65()
+        case "MLDSA87":
+            this.options.Parameters = mldsa.MLDSA87()
     }
 
     return this

@@ -5,6 +5,7 @@ import(
     "crypto/rsa"
     "crypto/dsa"
     "crypto/ecdsa"
+    "crypto/mldsa"
     "crypto/ed25519"
 
     "github.com/deatil/go-cryptobin/gm/sm2"
@@ -26,8 +27,10 @@ func (this SSH) MakePublicKey() SSH {
             this.publicKey = &prikey.PublicKey
         case *ecdsa.PrivateKey:
             this.publicKey = &prikey.PublicKey
+        case *mldsa.PrivateKey:
+            this.publicKey = prikey.Public()
         case ed25519.PrivateKey:
-            this.publicKey = prikey.Public().(ed25519.PublicKey)
+            this.publicKey = prikey.Public()
         case *sm2.PrivateKey:
             this.publicKey = &prikey.PublicKey
     }
